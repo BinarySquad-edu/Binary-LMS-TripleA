@@ -1,0 +1,2 @@
+// enrollmentId|classId|studentId|isActive
+1|1|2|1

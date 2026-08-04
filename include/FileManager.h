@@ -41,4 +41,60 @@ Grade* findGradeByStudentAndClass(std::vector<Grade>& grades, int studentId, int
 
 void initializeDefaultFiles();
 
+bool isSkippableLine(const std::string& line);
+
 #endif
+
+/* 
+
+splitLine: Splits a line using a delimiter.
+
+loadUsers: Loads users from the users file.
+
+loadCourses: Loads courses from the courses file.
+
+loadClasses: Loads classes from the classes file.
+
+loadEnrollments: Loads enrollments from the enrollments file.
+
+loadGrades: Loads grades from the grades file.
+
+saveUsers: Saves users to the users file.
+
+saveCourses: Saves courses to the courses file.
+
+saveClasses: Saves classes to the classes file.
+
+saveEnrollments: Saves enrollments to the enrollments file.
+
+saveGrades: Saves grades to the grades file.
+
+generateNewUserId: Generates a new unique user ID.
+
+generateNewCourseId: Generates a new unique course ID.
+
+generateNewClassId: Generates a new unique class ID.
+
+generateNewEnrollmentId: Generates a new unique enrollment ID.
+
+generateNewGradeId: Generates a new unique grade ID.
+
+findUserById: Finds an active user by ID.
+
+findCourseById: Finds an active course by ID.
+
+findClassById: Finds an active class by ID.
+
+findEnrollmentById: Finds an active enrollment by ID.
+
+findGradeById: Finds a grade by ID.
+
+findUserByIdNumber: Finds an active user by ID number.
+
+findGradeByStudentAndClass: Finds a student’s grade in a class.
+
+initializeDefaultFiles: Creates default files and admin user.
+
+isSkippableLine: Checks whether a line should be skipped (empty or a comment starting with //).
+
+*/
