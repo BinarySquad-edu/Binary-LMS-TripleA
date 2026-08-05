@@ -389,3 +389,213 @@ void initializeDefaultFiles() {
     std::ofstream enrollmentsCheck(ENROLLMENTS_FILE, std::ios::app);
     std::ofstream gradesCheck(GRADES_FILE, std::ios::app);
 }
+
+int findUserIndexById(const std::vector<User>& users, int id) {
+    for (int i = 0; i < static_cast<int>(users.size()); i++) {
+        if (users[i].id == id && users[i].isActive) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int findCourseIndexById(const std::vector<Course>& courses, int courseId) {
+    for (int i = 0; i < static_cast<int>(courses.size()); i++) {
+        if (courses[i].courseId == courseId && courses[i].isActive) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int findClassIndexById(const std::vector<CourseClass>& classes, int classId) {
+    for (int i = 0; i < static_cast<int>(classes.size()); i++) {
+        if (classes[i].classId == classId && classes[i].isActive) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int findEnrollmentIndexByStudentAndClass(
+    const std::vector<Enrollment>& enrollments,
+    int studentId,
+    int classId
+) {
+    for (int i = 0; i < static_cast<int>(enrollments.size()); i++) {
+        if (enrollments[i].studentId == studentId &&
+            enrollments[i].classId == classId &&
+            enrollments[i].isActive) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int findGradeIndexByStudentAndClass(
+    const std::vector<Grade>& grades,
+    int studentId,
+    int classId
+) {
+    for (int i = 0; i < static_cast<int>(grades.size()); i++) {
+        if (grades[i].studentId == studentId &&
+            grades[i].classId == classId) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+bool isProfessor(int userId, const std::vector<User>& users) {
+    for (const User& user : users) {
+        if (user.id == userId &&
+            user.isActive &&
+            user.role == PROFESSOR) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool isStudent(int userId, const std::vector<User>& users) {
+    for (const User& user : users) {
+        if (user.id == userId &&
+            user.isActive &&
+            user.role == STUDENT) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool isProfessorOfClass(
+    int professorId,
+    int classId,
+    const std::vector<CourseClass>& classes
+) {
+    for (const CourseClass& courseClass : classes) {
+        if (courseClass.classId == classId &&
+            courseClass.professorId == professorId &&
+            courseClass.isActive) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool canDeleteProfessor(
+    int professorId,
+    const std::vector<CourseClass>& classes
+) {
+    for (const CourseClass& courseClass : classes) {
+        if (courseClass.professorId == professorId &&
+            courseClass.isActive) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool canDeleteAdmin(int userId) {
+    return userId != 1;
+}
+void deleteStudentData(
+    int studentId,
+    std::vector<User>& users,
+    std::vector<Enrollment>& enrollments,
+    std::vector<Grade>& grades
+) {
+    for (User& user : users) {
+        if (user.id == studentId && user.role == STUDENT) {
+            user.isActive = false;
+        }
+    }
+
+    for (Enrollment& enrollment : enrollments) {
+        if (enrollment.studentId == studentId) {
+            enrollment.isActive = false;
+        }
+    }
+
+    for (int i = 0; i < static_cast<int>(grades.size()); i++) {
+        if (grades[i].studentId == studentId) {
+            grades.erase(grades.begin() + i);
+            i--;
+        }
+    }
+}
+int calculateStudentRegisteredUnits(
+    int studentId,
+    const std::vector<Enrollment>& enrollments,
+    const std::vector<CourseClass>& classes,
+    const std::vector<Course>& courses
+) {
+    int totalUnits = 0;
+
+    for (const Enrollment& enrollment : enrollments) {
+        if (enrollment.studentId != studentId || !enrollment.isActive) {
+            continue;
+        }
+
+        int courseId = -1;
+
+        for (const CourseClass& courseClass : classes) {
+            if (courseClass.classId == enrollment.classId &&
+                courseClass.isActive) {
+                courseId = courseClass.courseId;
+                break;
+            }
+        }
+
+        if (courseId == -1) {
+            continue;
+        }
+
+        for (const Course& course : courses) {
+            if (course.courseId == courseId && course.isActive) {
+                totalUnits += course.units;
+                break;
+            }
+        }
+    }
+
+    return totalUnits;
+}
+void addOrUpdateGrade(
+    std::vector<Grade>& grades,
+    int classId,
+    int studentId,
+    double score
+) {
+    if (score < 0 || score > 20) {
+        return;
+    }
+
+    int gradeIndex = findGradeIndexByStudentAndClass(
+        grades,
+        studentId,
+        classId
+    );
+
+    if (gradeIndex != -1) {
+        grades[gradeIndex].score = score;
+        return;
+    }
+
+    Grade newGrade;
+    newGrade.gradeId = generateNewGradeId(grades);
+    newGrade.classId = classId;
+    newGrade.studentId = studentId;
+    newGrade.score = score;
+
+    grades.push_back(newGrade);
+}
