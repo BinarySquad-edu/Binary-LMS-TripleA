@@ -1,0 +1,56 @@
+{
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "Build Binary LMS",
+            "command": "C:\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-g",
+
+        "${workspaceFolder}/main.cpp",
+        "${workspaceFolder}/src/AdminMenu.cpp",
+        "${workspaceFolder}/src/Auth.cpp",
+        "${workspaceFolder}/src/Classes.cpp",
+        "${workspaceFolder}/src/Course.cpp",
+        "${workspaceFolder}/src/Enrollment.cpp",
+        "${workspaceFolder}/src/FileManager.cpp",
+        "${workspaceFolder}/src/GpaRanking.cpp",
+        "${workspaceFolder}/src/Grade.cpp",
+        "${workspaceFolder}/src/ProfessorMenu.cpp",
+        "${workspaceFolder}/src/StudentMenu.cpp",
+        "${workspaceFolder}/src/User.cpp",
+        "${workspaceFolder}/src/Utils.cpp",
+
+                "main.cpp",
+                "src/AdminMenu.cpp",
+                "src/Auth.cpp",
+                "src/Classes.cpp",
+                "src/Course.cpp",
+                "src/Enrollment.cpp",
+                "src/FileManager.cpp",
+                "src/Grade.cpp",
+                "src/ProfessorMenu.cpp",
+                "src/StudentMenu.cpp",
+                "src/User.cpp",
+                "src/Utils.cpp",
+                "src/InputHandler.cpp",
+
+                "-Iinclude",
+                "-o",
+                "BinaryLMS.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ],
+    "version": "2.0.0"
+}
