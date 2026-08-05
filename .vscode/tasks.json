@@ -8,7 +8,6 @@
                 "-std=c++17",
                 "-g",
 
-<<<<<<< HEAD
         "${workspaceFolder}/main.cpp",
         "${workspaceFolder}/src/AdminMenu.cpp",
         "${workspaceFolder}/src/Auth.cpp",
