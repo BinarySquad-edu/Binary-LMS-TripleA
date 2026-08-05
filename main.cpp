@@ -2,24 +2,93 @@
 #include <vector>
 
 #include "include/FileManager.h"
+#include "include/Auth.h"
 
-int main() {
+#include "include/AdminMenu.h"
+#include "include/ProfessorMenu.h"
+#include "include/StudentMenu.h"
 
+#include "include/Utils.h"
+
+using namespace std;
+
+
+int main()
+{
     initializeDefaultFiles();
 
-    std::vector<User> users = loadUsers();
-    std::cout << "Users count: " << users.size() << std::endl;
+    vector<User> users = loadUsers();
 
-    for (const User& user : users) {
-        std::cout << "------------------------" << std::endl;
-        std::cout << "ID: " << user.id << std::endl;
-        std::cout << "First name: " << user.firstName << std::endl;
-        std::cout << "Last name: " << user.lastName << std::endl;
-        std::cout << "ID number: " << user.idNumber << std::endl;
-        std::cout << "Role: " << static_cast<int>(user.role) << std::endl;
-        std::cout << "Active: "
-                  << (user.isActive ? "Yes" : "No")
-                  << std::endl;
+    int choice;
+
+
+    while (true)
+    {
+        clearScreen();
+
+        cout << "\n===== Binary LMS =====\n";
+        cout << "1. Sign In\n";
+        cout << "2. Exit Program\n";
+        cout << "Choice: ";
+
+        cin >> choice;
+
+
+        if (choice == 1)
+        {
+            clearScreen();
+
+            int userIndex = login(users);
+
+
+            if (userIndex == -1)
+            {
+                pauseScreen();
+                continue;
+            }
+
+
+            User currentUser = users[userIndex];
+
+
+            clearScreen();
+
+
+            if (currentUser.role == ADMIN)
+            {
+                showAdminMenu();
+            }
+            else if (currentUser.role == PROFESSOR)
+            {
+                showProfessorMenu();
+            }
+            else if (currentUser.role == STUDENT)
+            {
+                showStudentMenu();
+            }
+
+            cout << "\nPress Enter to return to login...";
+            cin.ignore();
+            cin.get();
+        }
+
+
+        else if (choice == 2)
+        {
+            clearScreen();
+
+            cout << "Goodbye!\n";
+
+            break;
+        }
+
+
+        else
+        {
+            cout << "\nInvalid choice.\n";
+
+            pauseScreen();
+        }
     }
 
     return 0;
