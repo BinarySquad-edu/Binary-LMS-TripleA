@@ -1,41 +1,43 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Build C++ Project",
-      "type": "shell",
-      "command": "g++",
-      "args": [
-        "-std=c++17",
-        "-g",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "Build Binary LMS",
+            "command": "C:\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-g",
 
-        "${workspaceFolder}/main.cpp",
-        "${workspaceFolder}/AdminMenu.cpp",
-        "${workspaceFolder}/Auth.cpp",
-        "${workspaceFolder}/Classes.cpp",
-        "${workspaceFolder}/Course.cpp",
-        "${workspaceFolder}/Enrollment.cpp",
-        "${workspaceFolder}/FileManager.cpp",
-        "${workspaceFolder}/GpaRanking.cpp",
-        "${workspaceFolder}/Grade.cpp",
-        "${workspaceFolder}/ProfessorMenu.cpp",
-        "${workspaceFolder}/StudentMenu.cpp",
-        "${workspaceFolder}/User.cpp",
-        "${workspaceFolder}/Utils.cpp",
+                "main.cpp",
 
-        "-o",
-        "${workspaceFolder}/program.exe"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": [
-        "$gcc"
-      ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
-    }
-  ]
+                "src/AdminMenu.cpp",
+                "src/Auth.cpp",
+                "src/Classes.cpp",
+                "src/Course.cpp",
+                "src/Enrollment.cpp",
+                "src/FileManager.cpp",
+                "src/Grade.cpp",
+                "src/ProfessorMenu.cpp",
+                "src/StudentMenu.cpp",
+                "src/User.cpp",
+                "src/Utils.cpp",
+                "src/InputHandler.cpp",
+
+                "-Iinclude",
+                "-o",
+                "BinaryLMS.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ],
+    "version": "2.0.0"
 }
