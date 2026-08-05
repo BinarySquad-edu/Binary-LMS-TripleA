@@ -6,6 +6,7 @@ struct Grade {
     int classId;
     int studentId;
     double score;
+    bool isActive;
 };
 
 #endif
