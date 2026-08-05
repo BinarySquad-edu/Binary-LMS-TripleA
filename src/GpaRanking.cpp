@@ -1,4 +1,6 @@
 #include "../include/GpaRanking.h"
+#include <iostream>
+#include <iomanip>
 
 double calculateStudentGPA(int studentId,
                            const std::vector<Enrollment> &enrollments,
@@ -87,7 +89,7 @@ std::vector<User> TopStudents(int topN,
 
     for (int i = 0; i < users.size(); i++)
     {
-        if ((users[i].role != STUDENT) && users[i].isActive == false)
+        if ((users[i].role != STUDENT) || users[i].isActive == false)
         {
             continue;
         }
@@ -123,4 +125,42 @@ std::vector<User> TopStudents(int topN,
     }
 
     return result;
+}
+
+void showTopStudents(
+    const std::vector<User> &users,
+    const std::vector<Enrollment> &enrollments,
+    const std::vector<Grade> &grades,
+    const std::vector<CourseClass> &classes,
+    const std::vector<Course> &courses)
+{
+    std::vector<User> topStudents = TopStudents(
+        3,
+        users,
+        enrollments,
+        grades,
+        classes,
+        courses);
+
+    std::cout << "\n----- TOP 3 STUDENTS -----\n";
+
+    for (int i = 0; i < topStudents.size(); i++)
+    {
+        double gpa = calculateStudentGPA(
+            topStudents[i].id,
+            enrollments,
+            grades,
+            classes,
+            courses);
+
+        std::cout << "\nRank: " << i + 1 << std::endl;
+        std::cout << "Name: "
+                  << topStudents[i].firstName << " "
+                  << topStudents[i].lastName << std::endl;
+
+                  std::cout << "GPA: " 
+                  << std::fixed 
+                  << std::setprecision(2) 
+                  << gpa << std::endl;
+    }
 }
