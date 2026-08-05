@@ -87,7 +87,7 @@ std::vector<User> TopStudents(int topN,
 
     for (int i = 0; i < users.size(); i++)
     {
-        if ((users[i].role != STUDENT) && users[i].isActive == false)
+        if ((users[i].role != STUDENT) || users[i].isActive == false)
         {
             continue;
         }
