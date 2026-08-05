@@ -1,6 +1,6 @@
 #include <iostream>
 #include <vector>
-
+#include "include/AdminMenu.h"
 #include "include/FileManager.h"
 
 int main() {
@@ -21,6 +21,18 @@ int main() {
                   << (user.isActive ? "Yes" : "No")
                   << std::endl;
     }
+std::vector<Enrollment> enrollments;
+    std::vector<Grade> grades;
+    std::vector<CourseClass> classes;
+    std::vector<Course> courses;
 
+    showAdminMenu(
+        users,
+        enrollments,
+        grades,
+        classes,
+        courses
+    );
+    
     return 0;
 }
