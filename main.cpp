@@ -1,14 +1,7 @@
 #include <iostream>
 #include <vector>
-
 #include "include/FileManager.h"
-#include "include/Auth.h"
-
-#include "include/AdminMenu.h"
-#include "include/ProfessorMenu.h"
-#include "include/StudentMenu.h"
-
-#include "include/Utils.h"
+// g++ -std=c++17 main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/GpaRanking.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp -Iinclude -o binary_lms.exe
 
 using namespace std;
 

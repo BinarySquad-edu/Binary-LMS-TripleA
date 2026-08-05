@@ -9,6 +9,12 @@
 #include "Classes.h"
 #include "Enrollment.h"
 #include "Grade.h"
+#include "Auth.h"
+#include "AdminMenu.h"
+#include "ProfessorMenu.h"
+#include "StudentMenu.h"
+#include "Utils.h"
+
 
 std::vector<std::string> splitLine(const std::string& line, char delimiter);
 
