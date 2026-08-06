@@ -9,10 +9,10 @@ using namespace std;
 
 void showAdminMenu(
     vector<User> &users,
-    const vector<Enrollment> &enrollments,
-    const vector<Grade> &grades,
-    const vector<CourseClass> &classes,
-    const vector<Course> &courses)
+     vector<Enrollment> &enrollments,
+     vector<Grade> &grades,
+     vector<CourseClass> &classes,
+     vector<Course> &courses)
 
 {
     int choice;
@@ -42,7 +42,7 @@ void showAdminMenu(
             break;
 
         case 2:
-            cout << "Manage Classes selected\n";
+            addClass(classes, courses, users);
             break;
 
         case 3:

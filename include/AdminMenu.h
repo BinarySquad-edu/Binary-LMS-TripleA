@@ -10,10 +10,10 @@
 
 void showAdminMenu(
     std::vector<User> &users,
-    const std::vector<Enrollment> &enrollments,
-    const std::vector<Grade> &grades,
-    const std::vector<CourseClass> &classes,
-    const std::vector<Course> &courses);
+     std::vector<Enrollment> &enrollments,
+     std::vector<Grade> &grades,
+     std::vector<CourseClass> &classes,
+     std::vector<Course> &courses);
 
 void addUser(std::vector<User>& users);
 
