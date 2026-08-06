@@ -2,7 +2,7 @@
 #include <vector>
 #include "include/FileManager.h"
 /*
-g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe*/
+g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/GpaRanking.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe*/
 //.\BinaryLMS.exe
 using namespace std;
 
@@ -10,7 +10,6 @@ int main()
 {
     initializeDefaultFiles();
 
-    
     vector<User> users = loadUsers();
     vector<Course> courses = loadCourses();
     vector<CourseClass> classes = loadClasses();
@@ -56,7 +55,7 @@ int main()
             }
             else if (currentUser.role == PROFESSOR)
             {
-                showProfessorMenu();
+                showProfessorMenu(currentUser, classes, courses);
             }
             else if (currentUser.role == STUDENT)
             {
@@ -87,54 +86,3 @@ int main()
 
     return 0;
 }
-
-// #include <iostream>
-// #include <vector>
-
-// #include "include/FileManager.h"
-
-// int main() {
-//     initializeDefaultFiles();
-
-//     std::vector<User> users = loadUsers();
-//     std::vector<Course> courses = loadCourses();
-//     std::vector<CourseClass> classes = loadClasses();
-//     std::vector<Enrollment> enrollments = loadEnrollments();
-//     std::vector<Grade> grades = loadGrades();
-
-//     std::cout << "Users: " << users.size() << std::endl;
-//     std::cout << "Courses: " << courses.size() << std::endl;
-//     std::cout << "Classes: " << classes.size() << std::endl;
-//     std::cout << "Enrollments: " << enrollments.size() << std::endl;
-//     std::cout << "Grades: " << grades.size() << std::endl;
-
-//     std::cout << "Next user ID: "
-//               << generateNewUserId(users)
-//               << std::endl;
-
-//     std::cout << "Next course ID: "
-//               << generateNewCourseId(courses)
-//               << std::endl;
-
-//     std::cout << "Next class ID: "
-//               << generateNewClassId(classes)
-//               << std::endl;
-
-//     std::cout << "Next enrollment ID: "
-//               << generateNewEnrollmentId(enrollments)
-//               << std::endl;
-
-//     std::cout << "Next grade ID: "
-//               << generateNewGradeId(grades)
-//               << std::endl;
-
-//     int adminIndex = findUserIndexById(users, 1);
-
-//     if (adminIndex != -1) {
-//         std::cout << "Default admin exists." << std::endl;
-//     } else {
-//         std::cout << "Default admin not found." << std::endl;
-//     }
-
-//     return 0;
-// }

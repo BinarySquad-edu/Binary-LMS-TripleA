@@ -17,4 +17,16 @@ void showAdminMenu(
 
 void addUser(std::vector<User>& users);
 
+void manageClasses(
+    std::vector<Course> &courses,
+    std::vector<CourseClass> &classes,
+    const std::vector<User> &users);
+
+void addCourse(std::vector<Course> &courses);
+
+void addClass(
+    std::vector<CourseClass> &classes,
+    const std::vector<Course> &courses,
+    const std::vector<User> &users);
+
 #endif
