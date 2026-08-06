@@ -1,16 +1,17 @@
 #include "../include/AdminMenu.h"
 #include "../include/GpaRanking.h"
+#include "../include/FileManager.h"
 #include <iostream>
 
 using namespace std;
 
 void showAdminMenu(
-    vector<User>& users,
-    const vector<Enrollment>& enrollments,
-    const vector<Grade>& grades,
-    const vector<CourseClass>& classes,
-    const vector<Course>& courses
-)
+    vector<User> &users,
+    const vector<Enrollment> &enrollments,
+    const vector<Grade> &grades,
+    const vector<CourseClass> &classes,
+    const vector<Course> &courses)
+
 {
     int choice;
 
@@ -35,7 +36,7 @@ void showAdminMenu(
         switch (choice)
         {
         case 1:
-            cout << "Manage Users selected\n";
+            addUser(users);
             break;
 
         case 2:
@@ -57,4 +58,42 @@ void showAdminMenu(
 
         system("pause");
     }
+}
+
+void addUser(vector<User> &users)
+{
+    User user;
+
+    user.id = generateNewUserId(users);
+
+cout << "\n===== ADD USER =====\n";
+
+    cout << "First Name : ";
+    cin >> user.firstName;
+
+    cout << "Last Name : ";
+    cin >> user.lastName;
+
+    cout << "Student/Professor Number : ";
+    cin >> user.idNumber;
+
+    cout << "Password : ";
+    cin >> user.password;
+
+
+    int roleChoice;
+    cout << "1. Admin\n";
+    cout << "2. Professor\n";
+    cout << "3. Student\n";
+    cout << "Choose Role: ";
+    cin >> roleChoice;
+
+    user.role = static_cast<Role>(roleChoice);
+
+    users.push_back(user);
+
+    saveUsers(users);
+
+    cout << "User Added Successfully.\n";
+    system("pause");
 }
