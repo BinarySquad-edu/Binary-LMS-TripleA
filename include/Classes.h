@@ -8,4 +8,8 @@ struct CourseClass {
     bool isActive;
 };
 
+
+void showClassManagementMenu();
+
+
 #endif

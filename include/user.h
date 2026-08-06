@@ -19,4 +19,8 @@ struct User {
     bool isActive;
 };
 
+
+void showUserManagementMenu();
+
+
 #endif
