@@ -1,22 +1,21 @@
 {
-    "version": "2.0.0",
     "tasks": [
         {
-            "label": "Build Binary LMS",
             "type": "cppbuild",
+            "label": "Build Binary LMS",
             "command": "C:\\mingw64\\bin\\g++.exe",
             "args": [
                 "-std=c++17",
                 "-g",
 
                 "main.cpp",
+
                 "src/AdminMenu.cpp",
                 "src/Auth.cpp",
                 "src/Classes.cpp",
                 "src/Course.cpp",
                 "src/Enrollment.cpp",
                 "src/FileManager.cpp",
-                "src/GpaRanking.cpp",
                 "src/Grade.cpp",
                 "src/ProfessorMenu.cpp",
                 "src/StudentMenu.cpp",
@@ -39,6 +38,6 @@
                 "isDefault": true
             }
         }
-    ]
+    ],
+    "version": "2.0.0"
 }
-

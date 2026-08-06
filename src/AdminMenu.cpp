@@ -1,25 +1,26 @@
 #include "../include/AdminMenu.h"
-#include "../include/GpaRanking.h"
 #include "../include/FileManager.h"
+#include "../include/InputHandler.h"
+#include <limits>
+
 #include <iostream>
-#include <cstdlib>
 
 using namespace std;
 
+void showUserManagementMenu();
+void viewUsers();
+void addUser();
+void editUser();
+void deleteUser();
+Role selectRole();
 
-void showAdminMenu(
-    vector<User> &users,
-     vector<Enrollment> &enrollments,
-     vector<Grade> &grades,
-     vector<CourseClass> &classes,
-     vector<Course> &courses)
-
+void showAdminMenu()
 {
     int choice;
 
-    while (true)
+    while(true)
     {
-        clearScreen();
+        system("cls");
 
         cout << "\n===== ADMIN MENU =====\n";
         cout << "1. Manage Users\n";
@@ -28,179 +29,589 @@ void showAdminMenu(
         cout << "4. Log Out\n";
 
         cout << "Choice: ";
-        cin >> choice;
+        choice = getValidChoice(1,4);
 
-        if (choice == 4)
+
+        if(choice == 4)
         {
             break;
         }
 
-        switch (choice)
+
+        switch(choice)
         {
-        case 1:
-            addUser(users);
-            break;
+            case 1:
+                showUserManagementMenu();
+                break;
 
-        case 2:
-            addClass(classes, courses, users);
-            break;
+            case 2:
+                cout << "Manage Classes selected\n";
+                break;
 
-        case 3:
-            showTopStudents(
-                users,
-                enrollments,
-                grades,
-                classes,
-                courses);
-            break;
+            case 3:
+                cout << "GPA Ranking selected\n";
+                break;
 
-        default:
-            cout << "Invalid choice\n";
+            default:
+                cout << "Invalid choice\n";
         }
+
 
         system("pause");
     }
 }
 
-void addUser(vector<User> &users)
+void showUserManagementMenu()
 {
-    User user;
+    int choice;
 
-    clearScreen();
+    while (true)
+    {
+        system("cls");
 
-    user.id = generateNewUserId(users);
+        cout << "\n===== USER MANAGEMENT =====\n";
+        cout << "1. Add User\n";
+        cout << "2. Edit User\n";
+        cout << "3. Delete User\n";
+        cout << "4. View Users\n";
+        cout << "5. Back\n";
 
-    cout << "\n===== ADD USER =====\n";
+        cout << "Choice: ";
+        choice = getValidChoice(1,5);
 
-    cout << "\nFirst Name : \n";
-    cin >> user.firstName;
 
-    cout << "\nLast Name : \n";
-    cin >> user.lastName;
+        if(choice == 5)
+        {
+            break;
+        }
 
-    cout << "\nStudent/Professor Number : \n";
-    cin >> user.idNumber;
 
-    cout << "\nPassword : \n";
-    cin >> user.password;
+        switch (choice)
+        {
+            case 1:
+                addUser();
+                break;
 
-    int roleChoice;
-    cout << "1. Admin\n";
-    cout << "2. Professor\n";
-    cout << "3. Student\n";
-    cout << "Choose Role: ";
-    cin >> roleChoice;
+            case 2:
+                editUser();
+                break;
 
-    user.role = static_cast<Role>(roleChoice);
+            case 3:
+                deleteUser();
+                break;
 
-    users.push_back(user);
+            case 4:
+                viewUsers();
+                break;
 
-    saveUsers(users);
+            case 5:
+                return;
 
-    cout << "User Added Successfully.\n";
+            default:
+                cout << "\nInvalid choice.\n";
+                system("pause");
+        }
+    }
+}
+
+void viewUsers()
+{
+    system("cls");
+
+    vector<User> users = loadUsers();
+
+    cout << "\n===== USERS =====\n\n";
+
+    for (const User& user : users)
+    {
+        if (!user.isActive)
+            continue;
+
+        cout << "ID: " << user.id << endl;
+        cout << "Name: "
+            << user.firstName
+            << " "
+            << user.lastName
+            << endl;
+
+        cout << "ID Number: "
+            << user.idNumber
+            << endl;
+
+        cout << "Role: ";
+
+        if (user.role == ADMIN)
+            cout << "Admin";
+        else if (user.role == PROFESSOR)
+            cout << "Professor";
+        else
+            cout << "Student";
+
+        cout << "\n---------------------\n";
+    }
+
     system("pause");
 }
 
-void addCourse(vector<Course> &courses)
+Role selectRole()
 {
-    Course course;
+    while(true)
+    {
+        int roleChoice;
 
-    course.courseId = generateNewCourseId(courses);
+        cout << "\nSelect Role:\n";
+        cout << "1. Admin\n";
+        cout << "2. Professor\n";
+        cout << "3. Student\n";
+        cout << "Choice: ";
 
-    cout << "\n===== ADD COURSE =====\n";
+        roleChoice = getValidChoice(1,3);
 
-    cout << "Course Name (no spaces) : ";
-    cin >> course.name;
+        if(roleChoice == 1)
+            return ADMIN;
 
-    cout << "Units : ";
-    cin >> course.units;
+        if(roleChoice == 2)
+            return PROFESSOR;
 
-    course.isActive = true;
-
-    courses.push_back(course);
-
-    saveCourses(courses);
-
-    cout << "Course Added Successfully.\n";
+        if(roleChoice == 3)
+            return STUDENT;
+    }
 }
 
-void addClass(
-    vector<CourseClass> &classes,
-    const vector<Course> &courses,
-    const vector<User> &users)
+void addUser()
 {
-     clearScreen();
-     
-    cout << "\n===== ADD CLASS =====\n";
+    system("cls");
 
-    cout << "\nAvailable Courses:\n";
-    for (int i = 0; i < courses.size(); i++)
+    vector<User> users = loadUsers();
+
+    User newUser;
+
+    newUser.role = selectRole();
+
+    cout << "\nFirst Name: ";
+    cin >> newUser.firstName;
+
+    cout << "Last Name: ";
+    cin >> newUser.lastName;
+
+    cout << "ID Number: ";
+    cin >> newUser.idNumber;
+
+    for(const User& user : users)
     {
-        if (courses[i].isActive)
+        if(user.idNumber == newUser.idNumber)
         {
-            cout << courses[i].courseId << ". "
-                 << courses[i].name
-                 << " (" << courses[i].units << " units)\n";
+            cout << "\nID Number already exists.\n";
+            system("pause");
+            return;
         }
     }
 
-    if (courses.empty())
+    cout << "Password: ";
+    cin >> newUser.password;
+
+    newUser.id = generateNewUserId(users);
+    newUser.isActive = true;
+
+    users.push_back(newUser);
+
+    saveUsers(users);
+
+    cout << "\nUser added successfully.\n";
+
+    system("pause");
+}
+
+void editUser()
+{
+    system("cls");
+
+    vector<User> users = loadUsers();
+
+    cout << "\n===== ACTIVE USERS =====\n\n";
+
+    for (const User& user : users)
     {
-        cout << "No courses available. Add a course first.\n";
-        return;
+        if (!user.isActive)
+            continue;
+
+        cout << "ID: " << user.id
+            << " | "
+            << user.firstName << " "
+            << user.lastName;
+
+        cout << " | ";
+
+        if (user.role == ADMIN)
+            cout << "Admin";
+        else if (user.role == PROFESSOR)
+            cout << "Professor";
+        else
+            cout << "Student";
+
+        cout << endl;
     }
 
-    int courseId;
-    cout << "\nEnter Course ID : ";
-    cin >> courseId;
+    cout << "\n===== INACTIVE USERS =====\n\n";
 
-    if (findCourseIndexById(courses, courseId) == -1)
+    for (const User& user : users)
     {
-        cout << "Invalid course ID.\n";
-        return;
+        if (user.isActive)
+            continue;
+
+        cout << "ID: " << user.id
+            << " | "
+            << user.firstName << " "
+            << user.lastName
+            << " | ";
+
+        if (user.role == ADMIN)
+            cout << "Admin";
+        else if (user.role == PROFESSOR)
+            cout << "Professor";
+        else
+            cout << "Student";
+
+        cout << endl;
     }
 
-    cout << "\nAvailable Professors:\n";
-    bool anyProfessor = false;
+
+    int id;
+
+    cout << "\nEnter User ID to edit: ";
+    cin >> id;
+
+
+    int index = -1;
 
     for (int i = 0; i < users.size(); i++)
     {
-        if (users[i].role == PROFESSOR && users[i].isActive)
+        if (users[i].id == id)
         {
-            anyProfessor = true;
-
-            cout << users[i].id << ". "
-                 << users[i].firstName << " "
-                 << users[i].lastName << "\n";
+            index = i;
+            break;
         }
     }
 
-    if (!anyProfessor)
+    if (index == -1)
     {
-        cout << "No professors available. Add a professor first.\n";
+        cout << "\nUser not found.\n";
+        system("pause");
         return;
     }
 
-    int professorId;
-    cout << "\nEnter Professor ID : ";
-    cin >> professorId;
+    User& user = users[index];
 
-    if (!isProfessor(professorId, users))
+    if (!user.isActive)
     {
-        cout << "Invalid professor ID.\n";
+        char answer;
+
+        do
+        {
+            cout << "\nThis user is inactive.\n";
+            cout << "Do you want to activate this user? (Y/N): ";
+            cin >> answer;
+            answer = toupper(answer);
+
+            if (answer != 'Y' && answer != 'N')
+                cout << "Please enter only Y or N.\n";
+
+        } while (answer != 'Y' && answer != 'N');
+
+        if (answer == 'Y')
+        {
+            user.isActive = true;
+            saveUsers(users);
+
+            cout << "\nUser activated successfully.\n";
+        }
+        else
+        {
+            cout << "\nOperation cancelled.\n";
+        }
+
+        system("pause");
         return;
     }
 
-    CourseClass newClass;
 
-    newClass.classId = generateNewClassId(classes);
-    newClass.courseId = courseId;
-    newClass.professorId = professorId;
-    newClass.isActive = true;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-    classes.push_back(newClass);
 
-    saveClasses(classes);
+    string input;
 
-    cout << "Class Added Successfully.\n";
+
+    cout << "\n===== EDIT USER =====\n";
+
+
+    cout << "\nCurrent First Name: "
+        << user.firstName;
+
+    cout << "\nNew First Name (Enter = Keep): ";
+    getline(cin, input);
+
+    if (!input.empty())
+        user.firstName = input;
+
+
+
+    cout << "\nCurrent Last Name: "
+        << user.lastName;
+
+    cout << "\nNew Last Name (Enter = Keep): ";
+    getline(cin, input);
+
+    if (!input.empty())
+        user.lastName = input;
+
+
+
+    cout << "\nCurrent ID Number: "
+        << user.idNumber;
+
+    cout << "\nNew ID Number (Enter = Keep): ";
+    getline(cin, input);
+
+
+    if (!input.empty())
+    {
+        bool exists = false;
+
+
+        for (const User& u : users)
+        {
+            if (u.idNumber == input && u.id != user.id)
+            {
+                exists = true;
+                break;
+            }
+        }
+
+
+        if (exists)
+        {
+            cout << "\nID Number already exists.\n";
+            system("pause");
+            return;
+        }
+
+
+        user.idNumber = input;
+    }
+
+
+
+    cout << "\nCurrent Password: "
+        << user.password;
+
+    cout << "\nNew Password (Enter = Keep): ";
+    getline(cin, input);
+
+
+    if (!input.empty())
+        user.password = input;
+
+
+
+    cout << "\nCurrent Role: ";
+
+    if (user.role == ADMIN)
+        cout << "Admin";
+    else if (user.role == PROFESSOR)
+        cout << "Professor";
+    else
+        cout << "Student";
+
+
+
+    cout << "\n\nChange Role?\n";
+    cout << "1. Admin\n";
+    cout << "2. Professor\n";
+    cout << "3. Student\n";
+    cout << "4. Keep Current\n";
+
+
+    int roleChoice;
+
+    cout << "Choice: ";
+    roleChoice = getValidChoice(1,4);
+
+
+
+    switch(roleChoice)
+    {
+        case 1:
+            user.role = ADMIN;
+            break;
+
+        case 2:
+            user.role = PROFESSOR;
+            break;
+
+        case 3:
+            user.role = STUDENT;
+            break;
+
+        case 4:
+            break;
+    }
+
+
+
+    saveUsers(users);
+
+
+    cout << "\nUser updated successfully.\n";
+
+    system("pause");
+}
+
+void deleteUser()
+{
+    system("cls");
+
+    vector<User> users = loadUsers();
+    vector<Enrollment> enrollments = loadEnrollments();
+    vector<Grade> grades = loadGrades();
+    vector<CourseClass> classes = loadClasses();
+
+
+    cout << "\n===== DELETE USER =====\n";
+
+    int userId;
+
+    cout << "Enter User ID to delete: ";
+    userId = getValidChoice(1, 100000);
+
+
+    int index = -1;
+
+
+    for (int i = 0; i < users.size(); i++)
+    {
+        if (users[i].id == userId && users[i].isActive)
+        {
+            index = i;
+            break;
+        }
+    }
+
+
+    if (index == -1)
+    {
+        cout << "\nUser not found.\n";
+        system("pause");
+        return;
+    }
+
+
+    User& user = users[index];
+
+    // Show user information
+    cout << "\n===== USER INFORMATION =====\n";
+    cout << "ID: " << user.id << endl;
+    cout << "Name: " << user.firstName << " " << user.lastName << endl;
+    cout << "Username: " << user.idNumber << endl;
+
+    cout << "Role: ";
+    switch (user.role)
+    {
+    case ADMIN:
+        cout << "Admin";
+        break;
+    case PROFESSOR:
+        cout << "Professor";
+        break;
+    case STUDENT:
+        cout << "Student";
+        break;
+    }
+    cout << endl;
+
+    // Confirmation
+    char confirm;
+
+    do
+    {
+        cout << "\nAre you sure you want to delete this user? (Y/N): ";
+        cin >> confirm;
+        confirm = toupper(confirm);
+
+        if (confirm != 'Y' && confirm != 'N')
+        {
+            cout << "Please enter only Y or N.\n";
+        }
+
+    } while (confirm != 'Y' && confirm != 'N');
+
+    if (confirm == 'N')
+    {
+        cout << "\nDelete operation cancelled.\n";
+        system("pause");
+        return;
+    }
+
+    // جلوگیری از حذف ادمین اصلی
+    if (user.role == ADMIN)
+    {
+        if (!canDeleteAdmin(user.id))
+        {
+            cout << "\nDefault admin cannot be deleted.\n";
+            system("pause");
+            return;
+        }
+    }
+
+
+    // حذف دانشجو
+    if (user.role == STUDENT)
+    {
+        deleteStudentData(
+            user.id,
+            users,
+            enrollments,
+            grades
+        );
+
+        saveUsers(users);
+        saveEnrollments(enrollments);
+        saveGrades(grades);
+
+        cout << "\nStudent deleted successfully.\n";
+    }
+
+
+    // حذف استاد
+    else if (user.role == PROFESSOR)
+    {
+        if (!canDeleteProfessor(user.id, classes))
+        {
+            cout << "\nCannot delete professor.\n";
+            cout << "Professor has active classes.\n";
+
+            system("pause");
+            return;
+        }
+
+
+        user.isActive = false;
+
+        saveUsers(users);
+
+        cout << "\nProfessor deleted successfully.\n";
+    }
+
+
+    // حذف ادمین عادی
+    else if (user.role == ADMIN)
+    {
+        user.isActive = false;
+
+        saveUsers(users);
+
+        cout << "\nAdmin deleted successfully.\n";
+    }
+
+
+    system("pause");
 }
