@@ -2,8 +2,10 @@
 #include "../include/GpaRanking.h"
 #include "../include/FileManager.h"
 #include <iostream>
+#include <cstdlib>
 
 using namespace std;
+
 
 void showAdminMenu(
     vector<User> &users,
@@ -17,7 +19,7 @@ void showAdminMenu(
 
     while (true)
     {
-        system("cls");
+        clearScreen();
 
         cout << "\n===== ADMIN MENU =====\n";
         cout << "1. Manage Users\n";
@@ -64,22 +66,23 @@ void addUser(vector<User> &users)
 {
     User user;
 
+    clearScreen();
+
     user.id = generateNewUserId(users);
 
-cout << "\n===== ADD USER =====\n";
+    cout << "\n===== ADD USER =====\n";
 
-    cout << "First Name : ";
+    cout << "\nFirst Name : \n";
     cin >> user.firstName;
 
-    cout << "Last Name : ";
+    cout << "\nLast Name : \n";
     cin >> user.lastName;
 
-    cout << "Student/Professor Number : ";
+    cout << "\nStudent/Professor Number : \n";
     cin >> user.idNumber;
 
-    cout << "Password : ";
+    cout << "\nPassword : \n";
     cin >> user.password;
-
 
     int roleChoice;
     cout << "1. Admin\n";
@@ -121,12 +124,13 @@ void addCourse(vector<Course> &courses)
     cout << "Course Added Successfully.\n";
 }
 
-
 void addClass(
     vector<CourseClass> &classes,
     const vector<Course> &courses,
     const vector<User> &users)
 {
+     clearScreen();
+     
     cout << "\n===== ADD CLASS =====\n";
 
     cout << "\nAvailable Courses:\n";
