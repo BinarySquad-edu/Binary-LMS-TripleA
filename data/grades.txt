@@ -1,1 +1,2 @@
-1|1|2|20|0
+// gradeId|classId|studentId|score
+1|1|2|20

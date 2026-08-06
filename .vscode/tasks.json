@@ -1,14 +1,16 @@
 {
-    "tasks": [
-        {
-            "type": "cppbuild",
-            "label": "Build Binary LMS",
-            "command": "C:\\mingw64\\bin\\g++.exe",
-            "args": [
-                "-std=c++17",
-                "-g",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build C++ Project",
+      "type": "shell",
+      "command": "g++",
+      "args": [
+        "-std=c++17",
+        "-g",
 
         "${workspaceFolder}/main.cpp",
+<<<<<<< HEAD
         "${workspaceFolder}/src/AdminMenu.cpp",
         "${workspaceFolder}/src/Auth.cpp",
         "${workspaceFolder}/src/Classes.cpp",
@@ -54,3 +56,34 @@
     ],
     "version": "2.0.0"
 }
+=======
+        "${workspaceFolder}/AdminMenu.cpp",
+        "${workspaceFolder}/Auth.cpp",
+        "${workspaceFolder}/Classes.cpp",
+        "${workspaceFolder}/Course.cpp",
+        "${workspaceFolder}/Enrollment.cpp",
+        "${workspaceFolder}/FileManager.cpp",
+        "${workspaceFolder}/GpaRanking.cpp",
+        "${workspaceFolder}/Grade.cpp",
+        "${workspaceFolder}/ProfessorMenu.cpp",
+        "${workspaceFolder}/StudentMenu.cpp",
+        "${workspaceFolder}/User.cpp",
+        "${workspaceFolder}/Utils.cpp",
+
+        "-o",
+        "${workspaceFolder}/program.exe"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
+>>>>>>> parent of f42997e (Day 04 (Admin Panel))
