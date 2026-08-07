@@ -10,4 +10,8 @@ struct Course {
     bool isActive;
 };
 
+
+void showCourseManagementMenu();
+
+
 #endif

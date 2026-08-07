@@ -419,9 +419,12 @@ int findUserIndexById(const std::vector<User>& users, int id) {
     return -1;
 }
 
-int findCourseIndexById(const std::vector<Course>& courses, int courseId) {
-    for (int i = 0; i < static_cast<int>(courses.size()); i++) {
-        if (courses[i].courseId == courseId && courses[i].isActive) {
+int findCourseIndexById(const std::vector<Course>& courses, int id)
+{
+    for(int i = 0; i < courses.size(); i++)
+    {
+        if(courses[i].courseId == id)
+        {
             return i;
         }
     }
