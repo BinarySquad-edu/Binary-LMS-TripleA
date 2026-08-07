@@ -1,123 +1,363 @@
 #include "../include/ProfessorMenu.h"
+#include "../include/FileManager.h"
+#include "../include/GpaRanking.h"
 
 #include <iostream>
+#include <iomanip>
 
 using namespace std;
 
-void showProfessorMenu()
-{
-    cout << "\n===== PROFESSOR MENU =====\n";
 
-    cout << "1. View Class Student List\n";
-    cout << "2. Add/Edit Grades\n";
-    cout << "3. View Top 3 Students\n";
-    cout << "4. Log Out\n";
+
+void viewMyClasses(
+    const User &currentUser,
+    const vector<CourseClass> &classes,
+    const vector<Course> &courses)
+{
+    cout << "\n===== MY CLASSES =====\n";
+
+    bool found = false;
+
+    for (const CourseClass &courseClass : classes)
+    {
+        if (!courseClass.isActive)
+            continue;
+
+        if (courseClass.professorId != currentUser.id)
+            continue;
+
+        found = true;
+
+        string courseName = "Unknown";
+        int units = 0;
+
+        for (const Course &course : courses)
+        {
+            if (course.courseId == courseClass.courseId &&
+                course.isActive)
+            {
+                courseName = course.name;
+                units = course.units;
+                break;
+            }
+        }
+
+        cout << "Class ID: " << courseClass.classId
+             << " | Course: " << courseName
+             << " | Units: " << units << "\n";
+    }
+
+    if (!found)
+    {
+        cout << "You have no classes assigned yet.\n";
+    }
 }
 
 
+void viewClassStudentList(
+    const User &currentUser,
+    int classId,
+    const vector<CourseClass> &classes,
+    const vector<Enrollment> &enrollments,
+    const vector<User> &users,
+    const vector<Grade> &grades)
+{
+    if (!isProfessorOfClass(currentUser.id, classId, classes))
+    {
+        cout << "\nYou are not the professor of this class.\n";
+        return;
+    }
 
+    cout << "\n===== CLASS STUDENT LIST =====\n";
 
+    bool found = false;
 
+    for (const Enrollment &enrollment : enrollments)
+    {
+        if (!enrollment.isActive ||
+            enrollment.classId != classId)
+        {
+            continue;
+        }
 
+        found = true;
 
-// #include "../include/ProfessorMenu.h"
-// #include "../include/FileManager.h"
+        string studentName = "Unknown Student";
 
+        for (const User &user : users)
+        {
+            if (user.id == enrollment.studentId &&
+                user.isActive)
+            {
+                studentName =
+                    user.firstName + " " + user.lastName;
 
-// #include <iostream>
-// #include <string>
+                break;
+            }
+        }
 
-// using namespace std;
+        double score = -1;
 
+        for (const Grade &grade : grades)
+        {
+            if (grade.studentId == enrollment.studentId &&
+                grade.classId == classId &&
+                grade.isActive)
+            {
+                score = grade.score;
+                break;
+            }
+        }
 
-// void showProfessorMenu(
-//     const User &currentUser,
-//     const vector<CourseClass> &classes,
-//     const vector<Course> &courses)
-// {
-//     int choice;
+        cout << "Student ID: "
+             << enrollment.studentId
+             << " | Name: "
+             << studentName;
 
-//     while (true)
-//     {
-//         system("cls");
+        if (score == -1)
+        {
+            cout << " | Grade: Not registered\n";
+        }
+        else
+        {
+            cout << " | Grade: "
+                 << fixed
+                 << setprecision(2)
+                 << score
+                 << "\n";
+        }
+    }
 
-//         cout << "\n===== PROFESSOR MENU =====\n";
-//         cout << "1. View My Classes\n";
-//         cout << "2. Add/Edit Grades (coming soon)\n";
-//         cout << "3. View Top 3 Students (coming soon)\n";
-//         cout << "4. Log Out\n";
+    if (!found)
+    {
+        cout << "No students are enrolled in this class yet.\n";
+    }
+}
 
-//         cout << "Choice: ";
-//         cin >> choice;
+void enterGrade(
+    const User &currentUser,
+    const vector<CourseClass> &classes,
+    const vector<Enrollment> &enrollments,
+    const vector<User> &users,
+    vector<Grade> &grades)
+{
+    int classId;
+    int studentId;
+    double score;
 
-//         if (choice == 4)
-//         {
-//             break;
-//         }
+    cout << "\nEnter Class ID: ";
+    cin >> classId;
 
-//         switch (choice)
-//         {
-//         case 1:
-//             viewProfessorClasses(currentUser, classes, courses);
-//             break;
+    if (!isProfessorOfClass(
+            currentUser.id,
+            classId,
+            classes))
+    {
+        cout << "You are not the professor of this class.\n";
+        return;
+    }
 
-//         case 2:
-//         case 3:
-//             cout << "Coming soon...\n";
-//             break;
+    cout << "Enter Student ID: ";
+    cin >> studentId;
 
-//         default:
-//             cout << "Invalid choice\n";
-//         }
+    if (findEnrollmentIndexByStudentAndClass(
+            enrollments,
+            studentId,
+            classId) == -1)
+    {
+        cout << "This student is not enrolled in this class.\n";
+        return;
+    }
 
-//         system("pause");
-//     }
-// }
+    bool studentExists = false;
 
+    for (const User &user : users)
+    {
+        if (user.id == studentId &&
+            user.role == STUDENT &&
+            user.isActive)
+        {
+            studentExists = true;
+            break;
+        }
+    }
 
-// void viewProfessorClasses(
-//     const User &currentUser,
-//     const vector<CourseClass> &classes,
-//     const vector<Course> &courses)
-// {
-//     cout << "\n===== MY CLASSES =====\n";
+    if (!studentExists)
+    {
+        cout << "Student not found.\n";
+        return;
+    }
 
-//     bool found = false;
+    while (true)
+    {
+        cout << "Enter Grade (0 - 20): ";
+        cin >> score;
 
-//     for (int i = 0; i < classes.size(); i++)
-//     {
-//         if (classes[i].professorId != currentUser.id)
-//         {
-//             continue;
-//         }
+        if (cin.fail())
+        {
+            cin.clear();
+            cin.ignore(1000, '\n');
 
-//         if (!classes[i].isActive)
-//         {
-//             continue;
-//         }
+            cout << "Invalid grade. Try again.\n";
+            continue;
+        }
 
-//         found = true;
+        if (score < 0 || score > 20)
+        {
+            cout << "Grade must be between 0 and 20.\n";
+            continue;
+        }
 
-//         string courseName = "Unknown";
-//         int units = 0;
+        break;
+    }
 
-//         for (int j = 0; j < courses.size(); j++)
-//         {
-//             if (courses[j].courseId == classes[i].courseId &&
-//                 courses[j].isActive)
-//             {
-//                 courseName = courses[j].name;
-//                 units = courses[j].units;
-//             }
-//         }
+    bool alreadyExists =
+        findGradeIndexByStudentAndClass(
+            grades,
+            studentId,
+            classId) != -1;
 
-//         cout << "Class ID: " << classes[i].classId
-//              << " | Course: " << courseName
-//              << " | Units: " << units << "\n";
-//     }
+    addOrUpdateGrade(
+        grades,
+        classId,
+        studentId,
+        score);
 
-//     if (!found)
-//     {
-//         cout << "You have no classes assigned yet.\n";
-//     }
-// }
+    saveGrades(grades);
+
+    if (alreadyExists)
+    {
+        cout << "\nGrade updated successfully.\n";
+    }
+    else
+    {
+        cout << "\nGrade added successfully.\n";
+    }
+}
+
+void showProfessorMenu(
+    const User &currentUser,
+    const vector<CourseClass> &classes,
+    const vector<Course> &courses,
+    const vector<Enrollment> &enrollments,
+    vector<Grade> &grades,
+    const vector<User> &users)
+{
+    int choice;
+
+    while (true)
+    {
+        clearScreen();
+
+        cout << "\n===== PROFESSOR MENU =====\n";
+        cout << "1. View My Classes\n";
+        cout << "2. View Class Student List\n";
+        cout << "3. Add/Edit Final Grades\n";
+        cout << "4. View Top 3 Students\n";
+        cout << "5. Log Out\n";
+
+        cout << "Choice: ";
+        cin >> choice;
+
+        if (cin.fail())
+        {
+            cin.clear();
+            cin.ignore(1000, '\n');
+
+            cout << "\nInvalid choice.\n";
+            pauseScreen();
+
+            continue;
+        }
+
+        switch (choice)
+        {
+        case 1:
+
+            clearScreen();
+
+            viewMyClasses(
+                currentUser,
+                classes,
+                courses);
+
+            pauseScreen();
+
+            break;
+
+        case 2:
+        {
+            clearScreen();
+
+            viewMyClasses(
+                currentUser,
+                classes,
+                courses);
+
+            int classId;
+
+            cout << "\nEnter Class ID: ";
+            cin >> classId;
+
+            clearScreen();
+
+            viewClassStudentList(
+                currentUser,
+                classId,
+                classes,
+                enrollments,
+                users,
+                grades);
+
+            pauseScreen();
+
+            break;
+        }
+
+        case 3:
+
+            clearScreen();
+
+            viewMyClasses(
+                currentUser,
+                classes,
+                courses);
+
+            enterGrade(
+                currentUser,
+                classes,
+                enrollments,
+                users,
+                grades);
+
+            pauseScreen();
+
+            break;
+
+        case 4:
+
+            clearScreen();
+
+            showTopStudents(
+                users,
+                enrollments,
+                grades,
+                classes,
+                courses);
+
+            pauseScreen();
+
+            break;
+
+        case 5:
+
+            return;
+
+        default:
+
+            cout << "\nInvalid choice. Choose 1 to 5.\n";
+
+            pauseScreen();
+        }
+    }
+}

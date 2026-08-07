@@ -1,12 +1,11 @@
 #include <iostream>
 #include <vector>
 #include "include/FileManager.h"
-/*
-g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe
-*/
+
+//g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe
+
 //.\BinaryLMS.exe
 using namespace std;
-
 
 int main()
 {
@@ -15,7 +14,6 @@ int main()
     vector<User> users = loadUsers();
 
     int choice;
-
 
     while (true)
     {
@@ -26,8 +24,7 @@ int main()
         cout << "2. Exit Program\n";
         cout << "Choice: ";
 
-        choice = getValidChoice(1,2);
-
+        choice = getValidChoice(1, 2);
 
         if (choice == 1)
         {
@@ -35,19 +32,15 @@ int main()
 
             int userIndex = login(users);
 
-
             if (userIndex == -1)
             {
                 pauseScreen();
                 continue;
             }
 
-
             User currentUser = users[userIndex];
 
-
             clearScreen();
-
 
             if (currentUser.role == ADMIN)
             {
@@ -55,7 +48,18 @@ int main()
             }
             else if (currentUser.role == PROFESSOR)
             {
-                showProfessorMenu();
+                vector<Course> courses = loadCourses();
+                vector<CourseClass> classes = loadClasses();
+                vector<Enrollment> enrollments = loadEnrollments();
+                vector<Grade> grades = loadGrades();
+
+                showProfessorMenu(
+                    currentUser,
+                    classes,
+                    courses,
+                    enrollments,
+                    grades,
+                    users);
             }
             else if (currentUser.role == STUDENT)
             {
@@ -67,7 +71,6 @@ int main()
             cin.get();
         }
 
-
         else if (choice == 2)
         {
             clearScreen();
@@ -76,7 +79,6 @@ int main()
 
             break;
         }
-
 
         else
         {
