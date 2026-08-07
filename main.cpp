@@ -2,7 +2,7 @@
 #include <vector>
 #include "include/FileManager.h"
 
-//g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe
+// g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe
 
 //.\BinaryLMS.exe
 using namespace std;
@@ -40,6 +40,11 @@ int main()
 
             User currentUser = users[userIndex];
 
+            vector<Course> courses = loadCourses();
+            vector<CourseClass> classes = loadClasses();
+            vector<Enrollment> enrollments = loadEnrollments();
+            vector<Grade> grades = loadGrades();
+
             clearScreen();
 
             if (currentUser.role == ADMIN)
@@ -48,10 +53,6 @@ int main()
             }
             else if (currentUser.role == PROFESSOR)
             {
-                vector<Course> courses = loadCourses();
-                vector<CourseClass> classes = loadClasses();
-                vector<Enrollment> enrollments = loadEnrollments();
-                vector<Grade> grades = loadGrades();
 
                 showProfessorMenu(
                     currentUser,
@@ -63,12 +64,14 @@ int main()
             }
             else if (currentUser.role == STUDENT)
             {
-                showStudentMenu();
+                showStudentMenu(
+                    currentUser,
+                    classes,
+                    courses,
+                    enrollments,
+                    users,
+                    grades);
             }
-
-            cout << "\nPress Enter to return to login...";
-            cin.ignore();
-            cin.get();
         }
 
         else if (choice == 2)
