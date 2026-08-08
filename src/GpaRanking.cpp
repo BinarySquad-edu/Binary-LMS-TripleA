@@ -1,166 +1,498 @@
 #include "../include/GpaRanking.h"
+#include "../include/FileManager.h"
+
+
 #include <iostream>
 #include <iomanip>
 
-double calculateStudentGPA(int studentId,
-                           const std::vector<Enrollment> &enrollments,
-                           const std::vector<Grade> &grades,
-                           const std::vector<CourseClass> &classes,
-                           const std::vector<Course> &courses)
+
+using namespace std;
+
+
+
+double calculateStudentGPA(
+    int studentId,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+)
 {
 
-    double weightSum = 0.0;
-    double totalUnits = 0.0;
+    double totalScore = 0;
 
-    for (int i = 0; i < enrollments.size(); i++)
+    double totalUnits = 0;
+
+
+
+    for(const Enrollment& enrollment : enrollments)
     {
 
-        if (enrollments[i].studentId != studentId)
-        {
+        if(enrollment.studentId != studentId)
             continue;
-        }
-        if (enrollments[i].isActive == false)
-        {
-            continue;
-        }
-        int classId = enrollments[i].classId;
 
-        double gradeScore = -1.0;
-        for (int j = 0; j < grades.size(); j++)
-        {
-            if (grades[j].studentId == studentId && grades[j].classId == classId)
-            {
-                gradeScore = grades[j].score;
-            }
-        }
-        if (gradeScore == -1.0)
-        {
+
+
+        if(!enrollment.isActive)
             continue;
+
+
+
+        int classId = enrollment.classId;
+
+
+
+        double score = -1;
+
+
+
+        for(const Grade& grade : grades)
+        {
+
+            if(grade.studentId == studentId &&
+               grade.classId == classId)
+            {
+
+                score = grade.score;
+
+                break;
+            }
+
         }
+
+
+
+        // نمره ثبت نشده
+        if(score < 0)
+            continue;
+
+
+
 
         int courseId = -1;
-        for (int j = 0; j < classes.size(); j++)
+
+
+
+        for(const CourseClass& courseClass : classes)
         {
-            if (classes[j].classId == classId)
+
+            if(courseClass.classId == classId)
             {
-                courseId = classes[j].courseId;
+
+                courseId = courseClass.courseId;
+
+                break;
             }
+
         }
-        if (courseId == -1)
-        {
+
+
+
+        if(courseId == -1)
             continue;
-        }
+
+
+
+
         int units = -1;
-        for (int j = 0; j < courses.size(); j++)
+
+
+
+        for(const Course& course : courses)
         {
-            if (courses[j].courseId == courseId)
+
+            if(course.courseId == courseId)
             {
-                units = courses[j].units;
+
+                units = course.units;
+
+                break;
             }
+
         }
 
-        if (units == -1)
-        {
+
+
+
+        if(units <= 0)
             continue;
-        }
 
-        weightSum = weightSum + (gradeScore * units);
-        totalUnits = totalUnits + units;
+
+
+
+        totalScore += score * units;
+
+
+        totalUnits += units;
+
     }
 
-    if (totalUnits == 0.0)
-    {
-        return 0.0;
-    }
 
-    return weightSum / totalUnits;
+
+
+
+    if(totalUnits == 0)
+        return 0;
+
+
+
+    return totalScore / totalUnits;
+
 }
 
-std::vector<User> TopStudents(int topN,
-                              const std::vector<User> &users,
-                              const std::vector<Enrollment> &enrollments,
-                              const std::vector<Grade> &grades,
-                              const std::vector<CourseClass> &classes,
-                              const std::vector<Course> &courses)
+
+vector<User> getTopStudents(
+    int count,
+    vector<User> users,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+)
 {
 
-    std::vector<User> studentList;
-    std::vector<double> gpaList;
+    vector<User> students;
 
-    for (int i = 0; i < users.size(); i++)
+
+    vector<double> gpas;
+
+
+
+
+    for(const User& user : users)
     {
-        if ((users[i].role != STUDENT) || users[i].isActive == false)
-        {
+
+        if(user.role != STUDENT)
             continue;
-        }
 
-        double gpa = calculateStudentGPA(users[i].id, enrollments, grades, classes, courses);
 
-        studentList.push_back(users[i]);
-        gpaList.push_back(gpa);
+
+        if(!user.isActive)
+            continue;
+
+
+
+        double gpa =
+        calculateStudentGPA(
+            user.id,
+            enrollments,
+            grades,
+            classes,
+            courses
+        );
+
+
+
+        // دانشجویی که هنوز معدل ندارد وارد رنکینگ نشود
+        if(gpa <= 0)
+            continue;
+
+
+
+
+        students.push_back(user);
+
+
+        gpas.push_back(gpa);
+
     }
 
-    int total = studentList.size();
-    for (int i = 0; i < total; i++)
+
+
+
+    for(int i = 0; i < gpas.size(); i++)
     {
-        for (int j = 0; j < total - 1; j++)
+
+        for(int j = 0; j < gpas.size()-1; j++)
         {
-            if (gpaList[j] < gpaList[j + 1])
+
+            if(gpas[j] < gpas[j+1])
             {
 
-                double tempGpa = gpaList[j];
-                gpaList[j] = gpaList[j + 1];
-                gpaList[j + 1] = tempGpa;
 
-                User tempUser = studentList[j];
-                studentList[j] = studentList[j + 1];
-                studentList[j + 1] = tempUser;
+                double tempGpa = gpas[j];
+
+                gpas[j] = gpas[j+1];
+
+                gpas[j+1] = tempGpa;
+
+
+
+                User tempUser = students[j];
+
+                students[j] = students[j+1];
+
+                students[j+1] = tempUser;
+
             }
+
         }
+
     }
-    std::vector<User> result;
-    for (int i = 0; i < topN && i < total; i++)
+
+
+
+
+
+    vector<User> result;
+
+
+
+
+    for(int i = 0;
+        i < count && i < students.size();
+        i++)
     {
-        result.push_back(studentList[i]);
+
+        result.push_back(students[i]);
+
     }
+
+
+
 
     return result;
+
 }
 
+
 void showTopStudents(
-    const std::vector<User> &users,
-    const std::vector<Enrollment> &enrollments,
-    const std::vector<Grade> &grades,
-    const std::vector<CourseClass> &classes,
-    const std::vector<Course> &courses)
+    vector<User> users,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+)
 {
-    std::vector<User> topStudents = TopStudents(
+
+    vector<User> topStudents =
+    getTopStudents(
         3,
         users,
         enrollments,
         grades,
         classes,
-        courses);
+        courses
+    );
 
-    std::cout << "\n----- TOP 3 STUDENTS -----\n";
 
-    for (int i = 0; i < topStudents.size(); i++)
+
+    cout << "\n===== TOP 3 STUDENTS =====\n";
+
+
+
+
+    if(topStudents.empty())
     {
-        double gpa = calculateStudentGPA(
-            topStudents[i].id,
+
+        cout << "No GPA data available.\n";
+
+        return;
+
+    }
+
+
+
+
+
+    int rank = 1;
+
+
+
+
+    for(const User& student : topStudents)
+    {
+
+        double gpa =
+        calculateStudentGPA(
+            student.id,
             enrollments,
             grades,
             classes,
-            courses);
+            courses
+        );
 
-        std::cout << "\nRank: " << i + 1 << std::endl;
-        std::cout << "Name: "
-                  << topStudents[i].firstName << " "
-                  << topStudents[i].lastName << std::endl;
 
-                  std::cout << "GPA: " 
-                  << std::fixed 
-                  << std::setprecision(2) 
-                  << gpa << std::endl;
+
+
+        cout << "\nRank: "
+             << rank++;
+
+
+
+        cout << "\nName: "
+             << student.firstName
+             << " "
+             << student.lastName;
+
+
+
+        cout << "\nID Number: "
+             << student.idNumber;
+
+
+
+        cout << "\nGPA: "
+             << fixed
+             << setprecision(2)
+             << gpa
+             << endl;
+
+
     }
+
+}
+
+
+double calculateUniversityAverage(
+    vector<User> users,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+)
+{
+
+    double total = 0;
+
+
+    int count = 0;
+
+
+
+
+    for(const User& user : users)
+    {
+
+        if(user.role != STUDENT)
+            continue;
+
+
+
+        if(!user.isActive)
+            continue;
+
+
+
+
+        double gpa =
+        calculateStudentGPA(
+            user.id,
+            enrollments,
+            grades,
+            classes,
+            courses
+        );
+
+
+
+
+        if(gpa <= 0)
+            continue;
+
+
+
+        total += gpa;
+
+
+        count++;
+
+    }
+
+
+
+
+
+    if(count == 0)
+        return 0;
+
+
+
+
+    return total / count;
+
+}
+
+
+void showGPAReport()
+{
+
+    system("cls");
+
+
+
+    vector<User> users = loadUsers();
+
+
+    vector<Enrollment> enrollments = loadEnrollments();
+
+
+    vector<Grade> grades = loadGrades();
+
+
+    vector<CourseClass> classes = loadClasses();
+
+
+    vector<Course> courses = loadCourses();
+
+
+
+
+
+    cout << "\n===== GPA REPORT =====\n";
+
+
+
+
+    if(users.empty())
+    {
+
+        cout << "No users found.\n";
+
+        system("pause");
+
+        return;
+
+    }
+
+
+
+
+    double average =
+    calculateUniversityAverage(
+        users,
+        enrollments,
+        grades,
+        classes,
+        courses
+    );
+
+
+
+
+
+    cout << "\nUniversity Average GPA: "
+         << fixed
+         << setprecision(2)
+         << average
+         << endl;
+
+
+
+
+
+    showTopStudents(
+        users,
+        enrollments,
+        grades,
+        classes,
+        courses
+    );
+
+
+
+
+
+    system("pause");
+
 }

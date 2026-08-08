@@ -1,31 +1,63 @@
 #ifndef GPA_RANKING_H
 #define GPA_RANKING_H
 
-#include <vector>
+
 #include "User.h"
-#include "Course.h"
-#include "Classes.h"
 #include "Enrollment.h"
 #include "Grade.h"
+#include "Classes.h"
+#include "Course.h"
 
-double calculateStudentGPA(int studentId,
-                              const std::vector<Enrollment> &enrollments,
-                              const std::vector<Grade> &grades,
-                              const std::vector<CourseClass> &classes,
-                              const std::vector<Course> &courses);
+#include <vector>
 
-std::vector<User> TopStudents(int topN,
-                              const std::vector<User> &users,
-                              const std::vector<Enrollment> &Enrollments,
-                              const std::vector<Grade> &Grades,
-                              const std::vector<CourseClass> &classes,
-                              const std::vector<Course> &courses);
+
+using namespace std;
+
+
+
+double calculateStudentGPA(
+    int studentId,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+);
+
+
+
+vector<User> getTopStudents(
+    int count,
+    vector<User> users,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+);
+
+
 
 void showTopStudents(
-                              const std::vector<User> &users,
-                              const std::vector<Enrollment> &enrollments,
-                              const std::vector<Grade> &grades,
-                              const std::vector<CourseClass> &classes,
-                              const std::vector<Course> &courses);
+    vector<User> users,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+);
+
+
+
+double calculateUniversityAverage(
+    vector<User> users,
+    vector<Enrollment> enrollments,
+    vector<Grade> grades,
+    vector<CourseClass> classes,
+    vector<Course> courses
+);
+
+
+
+void showGPAReport();
+
+
 
 #endif

@@ -64,59 +64,166 @@ void showCourseManagementMenu()
     }
 }
 
+
 void addCourse()
 {
     system("cls");
 
+
     vector<Course> courses = loadCourses();
+
 
     Course course;
 
-    course.courseId = generateNewCourseId(courses);
 
 
     cout << "\n===== ADD COURSE =====\n";
 
 
-    cout << "Course Name: ";
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    getline(cin, course.name);
+
+    string input;
 
 
-    cout << "Units: ";
 
-    while(!(cin >> course.units) || course.units <=0)
+    // Course Name
+
+    while(true)
     {
-        cin.clear();
-        cin.ignore(1000,'\n');
+        cout << "\nCourse Name: ";
 
-        cout << "Invalid units. Enter again: ";
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            cout << "Course name cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+
+        course.name = input;
+
+        break;
     }
+
+
+
+
+
+
+    // Units
+
+    while(true)
+    {
+        cout << "Units: ";
+
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            cout << "Units cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+
+        try
+        {
+            int units = stoi(input);
+
+
+
+            if(units <= 0)
+            {
+                cout << "Units must be greater than zero.\n";
+                continue;
+            }
+
+
+
+            course.units = units;
+
+            break;
+        }
+        catch(...)
+        {
+            cout << "Invalid units. Try again.\n";
+        }
+    }
+
+
+
+
+
+
+
+    course.courseId = generateNewCourseId(courses);
 
 
     course.isActive = true;
 
 
+
+
     courses.push_back(course);
+
 
 
     saveCourses(courses);
 
 
+
+
+
+
     cout << "\nCourse added successfully.\n";
+
+
 
     system("pause");
 }
+
 
 void viewCourses()
 {
     system("cls");
 
 
+
     vector<Course> courses = loadCourses();
 
 
-    cout << "\n===== COURSES =====\n";
+
+
+    cout << "\n===== COURSES =====\n\n";
+
+
+
+    bool found = false;
+
 
 
     for(const Course& course : courses)
@@ -125,9 +232,15 @@ void viewCourses()
             continue;
 
 
+
+        found = true;
+
+
+
         cout << "ID: "
              << course.courseId
              << endl;
+
 
 
         cout << "Name: "
@@ -135,17 +248,32 @@ void viewCourses()
              << endl;
 
 
+
         cout << "Units: "
              << course.units
              << endl;
+
 
 
         cout << "----------------\n";
     }
 
 
+
+
+
+
+    if(!found)
+    {
+        cout << "No active courses available.\n";
+    }
+
+
+
+
     system("pause");
 }
+
 
 void editCourse()
 {
@@ -155,42 +283,396 @@ void editCourse()
     vector<Course> courses = loadCourses();
 
 
+
+
+
     cout << "\n===== ACTIVE COURSES =====\n\n";
+
 
 
     for(const Course& course : courses)
     {
-        if(!course.isActive)
-            continue;
-
-
-        cout << "ID: "
-            << course.courseId
-            << " | "
-            << course.name
-            << " | "
-            << course.units
-            << " units\n";
+        if(course.isActive)
+        {
+            cout << "ID: "
+                 << course.courseId
+                 << " | "
+                 << course.name
+                 << " | "
+                 << course.units
+                 << " units\n";
+        }
     }
+
+
+
+
 
 
 
     cout << "\n===== INACTIVE COURSES =====\n\n";
 
 
+
+    for(const Course& course : courses)
+    {
+        if(!course.isActive)
+        {
+            cout << "ID: "
+                 << course.courseId
+                 << " | "
+                 << course.name
+                 << " | "
+                 << course.units
+                 << " units\n";
+        }
+    }
+
+
+
+
+
+
+
+
+    int id;
+
+
+
+    cout << "\nEnter Course ID to edit: ";
+
+
+
+    id = getValidChoice(1,100000);
+
+
+
+
+
+
+
+    int index = findCourseIndexById(courses,id);
+
+
+
+
+
+
+
+    if(index == -1)
+    {
+        cout << "\nCourse not found.\n";
+
+
+        system("pause");
+
+
+        return;
+    }
+
+
+
+
+
+
+
+
+    Course& course = courses[index];
+
+
+
+
+
+
+
+    // Activate inactive course
+
+    if(!course.isActive)
+    {
+
+        string answer;
+
+
+
+        while(true)
+        {
+            cout << "\nThis course is inactive.\n";
+
+            cout << "Activate this course? (Y/N): ";
+
+
+            getline(cin,answer);
+
+
+
+            if(isBack(answer))
+            {
+                cout << "\nOperation cancelled.\n";
+
+                system("pause");
+
+                return;
+            }
+
+
+
+            if(answer.empty())
+            {
+                cout << "Input cannot be empty.\n";
+                continue;
+            }
+
+
+
+
+            char choice = toupper(answer[0]);
+
+
+
+            if(choice == 'Y')
+            {
+                course.isActive = true;
+
+
+                saveCourses(courses);
+
+
+
+                cout << "\nCourse activated successfully.\n";
+
+                break;
+            }
+
+
+
+            else if(choice == 'N')
+            {
+                cout << "\nOperation cancelled.\n";
+
+                system("pause");
+
+                return;
+            }
+
+
+
+            else
+            {
+                cout << "Enter only Y or N.\n";
+            }
+        }
+    }
+
+
+
+
+
+
+
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+
+
+    string input;
+
+
+
+
+
+
+
+    cout << "\n===== EDIT COURSE =====\n";
+
+
+
+
+
+
+
+
+    // Name
+
+    cout << "\nCurrent Name: "
+         << course.name;
+
+
+
+    while(true)
+    {
+        cout << "\nNew Name (Enter = Keep): ";
+
+
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nEdit cancelled.\n";
+
+            system("pause");
+
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            break;
+        }
+
+
+
+        course.name = input;
+
+        break;
+    }
+
+
+
+
+
+
+
+
+
+    // Units
+
+    cout << "\nCurrent Units: "
+         << course.units;
+
+
+
+
+
+    while(true)
+    {
+        cout << "\nNew Units (Enter = Keep): ";
+
+
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nEdit cancelled.\n";
+
+            system("pause");
+
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            break;
+        }
+
+
+
+
+
+
+        try
+        {
+            int units = stoi(input);
+
+
+
+            if(units <= 0)
+            {
+                cout << "Units must be greater than zero.\n";
+                continue;
+            }
+
+
+
+
+            course.units = units;
+
+            break;
+
+        }
+        catch(...)
+        {
+            cout << "Invalid units. Try again.\n";
+        }
+    }
+
+
+
+
+
+
+
+
+
+    saveCourses(courses);
+
+
+
+
+
+
+
+
+    cout << "\nCourse updated successfully.\n";
+
+
+
+    system("pause");
+}
+
+
+void deleteCourse()
+{
+    system("cls");
+
+
+    vector<Course> courses = loadCourses();
+
+
+
+    cout << "\n===== ACTIVE COURSES =====\n\n";
+
+
+
+    bool hasCourse = false;
+
+
+
     for(const Course& course : courses)
     {
         if(course.isActive)
-            continue;
+        {
+            hasCourse = true;
 
 
-        cout << "ID: "
-            << course.courseId
-            << " | "
-            << course.name
-            << " | "
-            << course.units
-            << " units\n";
+            cout << "ID: "
+                 << course.courseId
+                 << " | "
+                 << course.name
+                 << " | "
+                 << course.units
+                 << " units\n";
+        }
+    }
+
+
+
+    if(!hasCourse)
+    {
+        cout << "\nNo active courses available.\n";
+
+        system("pause");
+
+        return;
     }
 
 
@@ -199,7 +681,10 @@ void editCourse()
     int id;
 
 
-    cout << "\nEnter Course ID to edit: ";
+
+    cout << "\nEnter Course ID to delete: ";
+
+
 
     id = getValidChoice(1,100000);
 
@@ -214,7 +699,9 @@ void editCourse()
     if(index == -1)
     {
         cout << "\nCourse not found.\n";
+
         system("pause");
+
         return;
     }
 
@@ -227,234 +714,100 @@ void editCourse()
 
 
 
+
     if(!course.isActive)
     {
-        char answer;
+        cout << "\nCourse is already inactive.\n";
 
+        system("pause");
 
-        do
-        {
-            cout << "\nThis course is inactive.\n";
-            cout << "Do you want to activate this course? (Y/N): ";
-
-            cin >> answer;
-
-            answer = toupper(answer);
-
-
-            if(answer != 'Y' && answer != 'N')
-            {
-                cout << "Please enter only Y or N.\n";
-            }
-
-
-        }while(answer != 'Y' && answer != 'N');
-
-
-
-
-        if(answer == 'Y')
-        {
-            course.isActive = true;
-
-
-            saveCourses(courses);
-
-
-            cout << "\nCourse activated successfully.\n";
-
-
-
-            char editAnswer;
-
-
-
-            cout << "Do you want to continue editing this course? (Y/N): ";
-
-            cin >> editAnswer;
-
-
-            editAnswer = toupper(editAnswer);
-
-
-
-            if(editAnswer != 'Y')
-            {
-                system("pause");
-                return;
-            }
-
-
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-        }
-        else
-        {
-            cout << "\nOperation cancelled.\n";
-
-            system("pause");
-            return;
-        }
+        return;
     }
 
 
+
+
+
+
+    string confirm;
 
 
 
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
 
-    string input;
 
-
-
-
-    cout << "\n===== EDIT COURSE =====\n";
-
-
-
-    cout << "\nCurrent Name: "
-         << course.name;
-
-
-    cout << "\nNew Name (Enter = Keep): ";
-
-    getline(cin,input);
-
-
-
-    if(!input.empty())
+    while(true)
     {
-        course.name = input;
-    }
+        cout << "\nAre you sure you want to delete "
+             << course.name
+             << "? (Y/N): ";
 
 
 
-
-    cout << "\nCurrent Units: "
-         << course.units;
-
-
-    cout << "\nNew Units (Enter = Keep): ";
-
-
-    getline(cin,input);
+        getline(cin,confirm);
 
 
 
-    if(!input.empty())
-    {
-        try
+        if(isBack(confirm))
         {
-            int units = stoi(input);
+            cout << "\nDelete cancelled.\n";
 
+            system("pause");
 
-            if(units > 0)
-            {
-                course.units = units;
-            }
-            else
-            {
-                cout << "Invalid units. Old value kept.\n";
-            }
-
+            return;
         }
-        catch(...)
+
+
+
+        if(confirm.empty())
         {
-            cout << "Invalid units. Old value kept.\n";
+            cout << "Input cannot be empty. Try again.\n";
+
+            continue;
         }
-    }
 
 
 
 
-
-    saveCourses(courses);
-
-
-
-    cout << "\nCourse updated successfully.\n";
-
-
-    system("pause");
-}
-
-void deleteCourse()
-{
-    system("cls");
-
-
-    vector<Course> courses = loadCourses();
+        char answer = toupper(confirm[0]);
 
 
 
-    cout << "\n===== DELETE COURSE =====\n";
-
-
-    for(const Course& course : courses)
-    {
-        if(course.isActive)
+        if(answer == 'Y')
         {
-            cout << course.courseId
-                 << " - "
-                 << course.name
-                 << endl;
+            course.isActive = false;
+
+
+            saveCourses(courses);
+
+
+
+            cout << "\nCourse deleted successfully.\n";
+
+
+            break;
+        }
+
+
+
+        else if(answer == 'N')
+        {
+            cout << "\nDelete cancelled.\n";
+
+            break;
+        }
+
+
+
+        else
+        {
+            cout << "Please enter Y or N.\n";
         }
     }
 
 
 
-    int id;
-
-    cout << "\nEnter Course ID: ";
-
-    id = getValidChoice(1,100000);
-
-
-
-    int index = findCourseIndexById(courses,id);
-
-
-
-    if(index == -1)
-    {
-        cout << "Course not found.\n";
-        system("pause");
-        return;
-    }
-
-
-    if(!courses[index].isActive)
-{
-    cout << "Course already deleted.\n";
-    system("pause");
-    return;
-}
-
-
-    char confirm;
-
-    cout << "Are you sure? (Y/N): ";
-    cin >> confirm;
-
-
-    if(confirm!='Y' && confirm!='y')
-    {
-        cout << "Cancelled.\n";
-        system("pause");
-        return;
-    }
-
-
-
-    courses[index].isActive = false;
-
-
-    saveCourses(courses);
-
-
-    cout << "Course deleted successfully.\n";
-
-
     system("pause");
 }
+

@@ -1,9 +1,9 @@
 #include "../include/InputHandler.h"
 
 #include <iostream>
+#include <string>
 
 using namespace std;
-
 
 int getValidChoice(int min, int max)
 {
@@ -37,4 +37,21 @@ int getValidChoice(int min, int max)
 
         return choice;
     }
+}
+
+bool isBack(string input)
+{
+    if(input == "0")
+        return true;
+
+
+    if(input == "back")
+        return true;
+
+
+    if(input == "BACK")
+        return true;
+
+
+    return false;
 }

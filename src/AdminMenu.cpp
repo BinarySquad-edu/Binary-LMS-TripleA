@@ -4,6 +4,7 @@
 #include "../include/Classes.h"
 #include "../include/FileManager.h"
 #include "../include/InputHandler.h"
+#include "../include/GpaRanking.h"
 
 #include <iostream>
 
@@ -50,8 +51,7 @@ void showAdminMenu()
             break;
 
         case 4:
-            cout << "GPA Ranking selected\n";
-            system("pause");
+            showGPAReport();
             break;
         }
 

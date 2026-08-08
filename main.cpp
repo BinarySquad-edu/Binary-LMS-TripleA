@@ -1,9 +1,9 @@
 #include <iostream>
 #include <vector>
 #include "include/FileManager.h"
-
-// g++ main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe
-
+/*
+g++ -std=c++17 -g main.cpp src/AdminMenu.cpp src/Auth.cpp src/Classes.cpp src/Course.cpp src/Enrollment.cpp src/FileManager.cpp src/Grade.cpp src/GpaRanking.cpp src/ProfessorMenu.cpp src/StudentMenu.cpp src/User.cpp src/Utils.cpp src/InputHandler.cpp -Iinclude -o BinaryLMS.exe
+*/
 //.\BinaryLMS.exe
 using namespace std;
 
@@ -93,3 +93,4 @@ int main()
 
     return 0;
 }
+

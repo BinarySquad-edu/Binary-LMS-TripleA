@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <vector>
+#include <string>
 #include <limits>
 #include <cctype>
 
@@ -11,6 +12,7 @@ using namespace std;
 
 
 Role selectRole();
+
 void showUserManagementMenu();
 void viewUsers();
 void addUser();
@@ -18,38 +20,45 @@ void editUser();
 void deleteUser();
 
 
+
 Role selectRole()
 {
     while(true)
     {
-        int roleChoice;
-
         cout << "\nSelect Role:\n";
         cout << "1. Admin\n";
         cout << "2. Professor\n";
         cout << "3. Student\n";
         cout << "Choice: ";
 
-        roleChoice = getValidChoice(1,3);
+
+        int roleChoice = getValidChoice(1,3);
+
+
 
         if(roleChoice == 1)
             return ADMIN;
 
+
         if(roleChoice == 2)
             return PROFESSOR;
+
 
         if(roleChoice == 3)
             return STUDENT;
     }
 }
 
+
 void showUserManagementMenu()
 {
     int choice;
 
-    while (true)
+
+    while(true)
     {
         system("cls");
+
 
         cout << "\n===== USER MANAGEMENT =====\n";
         cout << "1. Add User\n";
@@ -58,82 +67,107 @@ void showUserManagementMenu()
         cout << "4. View Users\n";
         cout << "5. Back\n";
 
+
         cout << "Choice: ";
+
         choice = getValidChoice(1,5);
+
 
 
         if(choice == 5)
         {
-            break;
+            return;
         }
 
 
-        switch (choice)
+
+        switch(choice)
         {
             case 1:
                 addUser();
                 break;
 
+
             case 2:
                 editUser();
                 break;
+
 
             case 3:
                 deleteUser();
                 break;
 
+
             case 4:
                 viewUsers();
                 break;
-
-            case 5:
-                return;
-
-            default:
-                cout << "\nInvalid choice.\n";
-                system("pause");
         }
     }
 }
+
 
 void viewUsers()
 {
     system("cls");
 
+
     vector<User> users = loadUsers();
+
+
 
     cout << "\n===== USERS =====\n\n";
 
-    for (const User& user : users)
+
+
+    for(const User& user : users)
     {
-        if (!user.isActive)
+        if(!user.isActive)
             continue;
 
-        cout << "ID: " << user.id << endl;
+
+
+        cout << "ID: "
+             << user.id
+             << endl;
+
+
+
         cout << "Name: "
-            << user.firstName
-            << " "
-            << user.lastName
-            << endl;
+             << user.firstName
+             << " "
+             << user.lastName
+             << endl;
+
+
 
         cout << "ID Number: "
-            << user.idNumber
-            << endl;
+             << user.idNumber
+             << endl;
+
+
 
         cout << "Role: ";
 
-        if (user.role == ADMIN)
+
+        if(user.role == ADMIN)
             cout << "Admin";
-        else if (user.role == PROFESSOR)
+
+        else if(user.role == PROFESSOR)
             cout << "Professor";
+
         else
             cout << "Student";
+
+
 
         cout << "\n---------------------\n";
     }
 
+
+
     system("pause");
 }
+
 
 void addUser()
 {
@@ -147,6 +181,10 @@ void addUser()
 
 
 
+    cout << "\n===== ADD USER =====\n";
+
+
+
     newUser.role = selectRole();
 
 
@@ -155,71 +193,174 @@ void addUser()
 
 
 
-    do
+    string input;
+
+
+
+    // First Name
+
+    while(true)
     {
         cout << "\nFirst Name: ";
 
-        getline(cin, newUser.firstName);
+        getline(cin,input);
 
 
-        if(newUser.firstName.empty())
+
+        if(isBack(input))
         {
-            cout << "First name cannot be empty.\n";
-        }
-
-
-    }while(newUser.firstName.empty());
-
-
-
-
-
-    do
-    {
-        cout << "Last Name: ";
-
-        getline(cin, newUser.lastName);
-
-
-        if(newUser.lastName.empty())
-        {
-            cout << "Last name cannot be empty.\n";
-        }
-
-
-    }while(newUser.lastName.empty());
-
-
-
-
-
-    cout << "ID Number: ";
-
-    cin >> newUser.idNumber;
-
-
-
-
-
-    for(const User& user : users)
-    {
-        if(user.idNumber == newUser.idNumber)
-        {
-            cout << "\nID Number already exists.\n";
-
+            cout << "\nOperation cancelled.\n";
             system("pause");
-
             return;
         }
+
+
+
+        if(input.empty())
+        {
+            cout << "First name cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+        newUser.firstName = input;
+        break;
     }
 
 
 
 
 
-    cout << "Password: ";
 
-    cin >> newUser.password;
+    // Last Name
+
+    while(true)
+    {
+        cout << "Last Name: ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            cout << "Last name cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+        newUser.lastName = input;
+        break;
+    }
+
+
+
+
+
+
+
+    // ID Number
+
+    while(true)
+    {
+        cout << "ID Number: ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            cout << "ID Number cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+
+        bool exists = false;
+
+
+        for(const User& user : users)
+        {
+            if(user.idNumber == input)
+            {
+                exists = true;
+                break;
+            }
+        }
+
+
+
+        if(exists)
+        {
+            cout << "ID Number already exists. Try again.\n";
+            continue;
+        }
+
+
+
+        newUser.idNumber = input;
+        break;
+    }
+
+
+
+
+
+
+
+
+    // Password
+
+    while(true)
+    {
+        cout << "Password: ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            cout << "Password cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+
+        newUser.password = input;
+        break;
+    }
+
+
+
 
 
 
@@ -227,7 +368,10 @@ void addUser()
 
     newUser.id = generateNewUserId(users);
 
+
     newUser.isActive = true;
+
+
 
 
 
@@ -237,9 +381,9 @@ void addUser()
 
 
 
-
-
     saveUsers(users);
+
+
 
 
 
@@ -248,8 +392,10 @@ void addUser()
     cout << "\nUser added successfully.\n";
 
 
+
     system("pause");
 }
+
 
 void editUser()
 {
@@ -260,7 +406,9 @@ void editUser()
 
 
 
+
     cout << "\n===== ACTIVE USERS =====\n\n";
+
 
 
     for(const User& user : users)
@@ -268,11 +416,11 @@ void editUser()
         if(user.isActive)
         {
             cout << user.id
-                << " - "
-                << user.firstName
-                << " "
-                << user.lastName
-                << " (";
+                 << " - "
+                 << user.firstName
+                 << " "
+                 << user.lastName
+                 << " (";
 
 
             if(user.role == ADMIN)
@@ -291,36 +439,6 @@ void editUser()
 
 
 
-    cout << "\n===== INACTIVE USERS =====\n\n";
-
-
-    for(const User& user : users)
-    {
-        if(user.isActive)
-            continue;
-
-
-        cout << user.id
-            << " - "
-            << user.firstName
-            << " "
-            << user.lastName
-            << " (";
-
-
-        if(user.role == ADMIN)
-            cout << "Admin";
-
-        else if(user.role == PROFESSOR)
-            cout << "Professor";
-
-        else
-            cout << "Student";
-
-
-        cout << ")\n";
-    }
-
 
 
     int id;
@@ -334,7 +452,9 @@ void editUser()
 
 
 
+
     int index = findUserIndexById(users,id);
+
 
 
 
@@ -353,67 +473,10 @@ void editUser()
 
 
 
+
     User& user = users[index];
 
 
-    if(!user.isActive)
-    {
-        char answer;
-
-
-        cout << "\nUser is inactive.\n";
-        cout << "Do you want to activate this user? (Y/N): ";
-
-        cin >> answer;
-
-
-        answer = toupper(answer);
-
-
-
-        if(answer == 'Y')
-        {
-            user.isActive = true;
-
-
-            saveUsers(users);
-
-
-            cout << "\nUser activated successfully.\n";
-
-
-
-            char continueEdit;
-
-
-            cout << "Continue editing this user? (Y/N): ";
-
-            cin >> continueEdit;
-
-
-            continueEdit = toupper(continueEdit);
-
-
-
-            if(continueEdit != 'Y')
-            {
-                system("pause");
-                return;
-            }
-
-
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-        }
-        else
-        {
-            cout << "\nOperation cancelled.\n";
-
-            system("pause");
-
-            return;
-        }
-    }
 
 
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -426,63 +489,123 @@ void editUser()
 
 
 
+
+    // First Name
+
     cout << "\nCurrent First Name: "
-        << user.firstName;
+         << user.firstName;
 
 
-    cout << "\nNew First Name (Enter = Keep): ";
-
-    getline(cin,input);
-
-
-
-    if(!input.empty())
+    while(true)
     {
+        cout << "\nNew First Name (Enter = Keep): ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nEdit cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+            break;
+
+
+
         user.firstName = input;
+
+        break;
     }
 
 
 
 
 
+
+
+    // Last Name
 
     cout << "\nCurrent Last Name: "
          << user.lastName;
 
 
-    cout << "\nNew Last Name (Enter = Keep): ";
-
-    getline(cin,input);
-
-
-
-    if(!input.empty())
+    while(true)
     {
+        cout << "\nNew Last Name (Enter = Keep): ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nEdit cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+            break;
+
+
+
         user.lastName = input;
+
+        break;
     }
 
 
 
 
 
+
+
+    // ID Number
+
     cout << "\nCurrent ID Number: "
          << user.idNumber;
 
 
-    cout << "\nNew ID Number (Enter = Keep): ";
 
-    getline(cin,input);
-
-
-
-    if(!input.empty())
+    while(true)
     {
+        cout << "\nNew ID Number (Enter = Keep): ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nEdit cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+            break;
+
+
+
+
         bool exists = false;
+
 
 
         for(const User& other : users)
         {
-            if(other.idNumber == input && other.id != user.id)
+            if(other.idNumber == input &&
+               other.id != user.id)
             {
                 exists = true;
                 break;
@@ -491,34 +614,61 @@ void editUser()
 
 
 
-        if(!exists)
+
+
+        if(exists)
         {
-            user.idNumber = input;
+            cout << "ID Number already exists. Try again.\n";
+            continue;
         }
-        else
-        {
-            cout << "ID Number already exists. Old value kept.\n";
-        }
+
+
+
+
+        user.idNumber = input;
+
+        break;
     }
 
 
 
 
 
+
+
+
+    // Password
 
     cout << "\nCurrent Password: "
          << user.password;
 
 
-    cout << "\nNew Password (Enter = Keep): ";
 
-    getline(cin,input);
-
-
-
-    if(!input.empty())
+    while(true)
     {
+        cout << "\nNew Password (Enter = Keep): ";
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
+        {
+            cout << "\nEdit cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+
+        if(input.empty())
+            break;
+
+
+
         user.password = input;
+
+        break;
     }
 
 
@@ -526,64 +676,74 @@ void editUser()
 
 
 
-    /*
-        Main admin protection
-    */
 
 
-    if(user.role != ADMIN || user.id != 1)
+
+
+    // Role Change
+
+    if(user.id == 1 && user.role == ADMIN)
+    {
+        cout << "\nMain admin role cannot be changed.\n";
+    }
+    else
     {
 
-        char changeRole;
+        string roleInput;
+
 
 
         cout << "\nChange Role? (Y/N): ";
 
-        cin >> changeRole;
+
+        getline(cin,roleInput);
 
 
-        changeRole = toupper(changeRole);
 
 
-
-        if(changeRole == 'Y')
+        if(isBack(roleInput))
         {
-
-            cout << "\n1. Admin\n";
-            cout << "2. Professor\n";
-            cout << "3. Student\n";
-
-
-            int roleChoice;
-
-
-            cout << "Choice: ";
-
-            roleChoice = getValidChoice(1,3);
-
-
-
-            if(roleChoice == 1)
-            {
-                user.role = ADMIN;
-            }
-
-            else if(roleChoice == 2)
-            {
-                user.role = PROFESSOR;
-            }
-
-            else if(roleChoice == 3)
-            {
-                user.role = STUDENT;
-            }
-
+            cout << "\nEdit cancelled.\n";
+            system("pause");
+            return;
         }
 
-    }
-    else
-    {
-        cout << "\nMain admin role cannot be changed.\n";
+
+
+
+        if(!roleInput.empty())
+        {
+            char answer = toupper(roleInput[0]);
+
+
+
+            if(answer == 'Y')
+            {
+                cout << "\n1. Admin\n";
+                cout << "2. Professor\n";
+                cout << "3. Student\n";
+
+
+                cout << "Choice: ";
+
+
+                int roleChoice = getValidChoice(1,3);
+
+
+
+                if(roleChoice == 1)
+                    user.role = ADMIN;
+
+
+                else if(roleChoice == 2)
+                    user.role = PROFESSOR;
+
+
+                else if(roleChoice == 3)
+                    user.role = STUDENT;
+
+            }
+        }
     }
 
 
@@ -598,11 +758,15 @@ void editUser()
 
 
 
+
+
     cout << "\nUser updated successfully.\n";
+
 
 
     system("pause");
 }
+
 
 void deleteUser()
 {
@@ -614,8 +778,13 @@ void deleteUser()
 
 
 
-
     cout << "\n===== ACTIVE USERS =====\n\n";
+
+
+
+
+
+    bool hasUser = false;
 
 
 
@@ -623,6 +792,10 @@ void deleteUser()
     {
         if(!user.isActive)
             continue;
+
+
+
+        hasUser = true;
 
 
 
@@ -646,11 +819,28 @@ void deleteUser()
 
 
 
+
+    if(!hasUser)
+    {
+        cout << "\nNo active users available.\n";
+
+        system("pause");
+
+        return;
+    }
+
+
+
+
+
+
+
     int id;
 
 
 
     cout << "\nEnter User ID to delete: ";
+
 
 
     id = getValidChoice(1,100000);
@@ -660,7 +850,9 @@ void deleteUser()
 
 
 
+
     int index = findUserIndexById(users,id);
+
 
 
 
@@ -683,7 +875,10 @@ void deleteUser()
 
 
 
+
     User& user = users[index];
+
+
 
 
 
@@ -706,10 +901,11 @@ void deleteUser()
 
 
 
+
+
     // Main admin protection
 
-
-    if(user.role == ADMIN && user.id == 1)
+    if(user.id == 1 && user.role == ADMIN)
     {
         cout << "\nMain admin cannot be deleted.\n";
 
@@ -726,64 +922,103 @@ void deleteUser()
 
 
 
-    char confirm;
 
 
-
-    cout << "\nAre you sure you want to delete "
-         << user.firstName
-         << " "
-         << user.lastName
-         << "? (Y/N): ";
-
-
-
-
-    cin >> confirm;
-
-
-
-    confirm = toupper(confirm);
+    string confirm;
 
 
 
 
 
-
-    if(confirm != 'Y')
+    while(true)
     {
-        cout << "\nDelete cancelled.\n";
+        cout << "\nAre you sure you want to delete "
+             << user.firstName
+             << " "
+             << user.lastName
+             << "? (Y/N): ";
 
 
-        system("pause");
+
+        getline(cin,confirm);
 
 
-        return;
+
+
+
+        if(isBack(confirm))
+        {
+            cout << "\nDelete cancelled.\n";
+
+
+            system("pause");
+
+
+            return;
+        }
+
+
+
+
+
+
+        if(confirm.empty())
+        {
+            cout << "Input cannot be empty. Try again.\n";
+
+            continue;
+        }
+
+
+
+
+
+
+        char answer = toupper(confirm[0]);
+
+
+
+
+
+        if(answer == 'Y')
+        {
+            user.isActive = false;
+
+
+            saveUsers(users);
+
+
+
+            cout << "\nUser deleted successfully.\n";
+
+
+            system("pause");
+
+
+            return;
+        }
+
+
+
+
+
+
+        if(answer == 'N')
+        {
+            cout << "\nDelete cancelled.\n";
+
+
+            system("pause");
+
+
+            return;
+        }
+
+
+
+
+
+
+        cout << "Invalid input. Enter Y or N.\n";
     }
-
-
-
-
-
-
-
-    user.isActive = false;
-
-
-
-
-
-
-    saveUsers(users);
-
-
-
-
-
-
-    cout << "\nUser deleted successfully.\n";
-
-
-
-    system("pause");
 }

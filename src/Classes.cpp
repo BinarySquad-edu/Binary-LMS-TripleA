@@ -6,7 +6,9 @@
 
 #include <iostream>
 #include <vector>
+#include <string>
 #include <limits>
+#include <cctype>
 
 using namespace std;
 
@@ -70,39 +72,31 @@ void showClassManagementMenu()
     }
 }
 
+
 void addClass()
 {
     system("cls");
-
-
 
     vector<CourseClass> classes = loadClasses();
     vector<Course> courses = loadCourses();
     vector<User> users = loadUsers();
 
-
-
-
-
     cout << "\n===== ADD CLASS =====\n";
 
 
-
-
+    // =========================
+    // AVAILABLE COURSES
+    // =========================
 
     cout << "\nAvailable Courses:\n\n";
 
-
     bool hasCourse = false;
-
-
 
     for(const Course& course : courses)
     {
         if(course.isActive)
         {
             hasCourse = true;
-
 
             cout << course.courseId
                  << ". "
@@ -115,75 +109,98 @@ void addClass()
     }
 
 
-
-
-
-
     if(!hasCourse)
     {
-        cout << "No active courses available.\n";
-
+        cout << "\nNo active courses available.\n";
         system("pause");
-
         return;
     }
 
 
+    // =========================
+    // COURSE ID
+    // =========================
 
-
-
-
+    string input;
 
     int courseId;
 
+    while(true)
+    {
+        cout << "\nEnter Course ID (or type back): ";
+
+        getline(cin, input);
 
 
-    cout << "\nEnter Course ID: ";
-
-    courseId = getValidChoice(1,100000);
-
-
-
-
-
-
-    int courseIndex = findCourseIndexById(courses,courseId);
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
 
 
+        if(input.empty())
+        {
+            cout << "Course ID cannot be empty. Try again.\n";
+            continue;
+        }
 
+
+        try
+        {
+            size_t position;
+
+            courseId = stoi(input, &position);
+
+
+            if(position != input.length())
+            {
+                cout << "Invalid Course ID. Enter a number.\n";
+                continue;
+            }
+
+
+            if(courseId < 1 || courseId > 100000)
+            {
+                cout << "Invalid Course ID. Try again.\n";
+                continue;
+            }
+
+
+            break;
+        }
+        catch(...)
+        {
+            cout << "Invalid Course ID. Enter a number.\n";
+        }
+    }
+
+
+    int courseIndex = findCourseIndexById(courses, courseId);
 
 
     if(courseIndex == -1 || !courses[courseIndex].isActive)
     {
-        cout << "Invalid course ID.\n";
-
+        cout << "\nInvalid course ID.\n";
         system("pause");
-
         return;
     }
 
 
-
-
-
-
+    // =========================
+    // AVAILABLE PROFESSORS
+    // =========================
 
     cout << "\nAvailable Professors:\n\n";
 
-
-
     bool hasProfessor = false;
-
-
-
-
 
     for(const User& user : users)
     {
         if(user.role == PROFESSOR && user.isActive)
         {
             hasProfessor = true;
-
 
             cout << user.id
                  << ". "
@@ -195,102 +212,136 @@ void addClass()
     }
 
 
-
-
-
-
-
     if(!hasProfessor)
     {
-        cout << "No professors available.\n";
-
+        cout << "\nNo professors available.\n";
         system("pause");
-
         return;
     }
 
 
-
-
-
-
+    // =========================
+    // PROFESSOR ID
+    // =========================
 
     int professorId;
 
-
-
-    cout << "\nEnter Professor ID: ";
-
-    professorId = getValidChoice(1,100000);
-
-
-
-
-
-
-
-    if(!isProfessor(professorId,users))
+    while(true)
     {
-        cout << "Invalid professor ID.\n";
+        cout << "\nEnter Professor ID (or type back): ";
 
+        getline(cin, input);
+
+
+        if(isBack(input))
+        {
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
+        }
+
+
+        if(input.empty())
+        {
+            cout << "Professor ID cannot be empty. Try again.\n";
+            continue;
+        }
+
+
+        try
+        {
+            size_t position;
+
+            professorId = stoi(input, &position);
+
+
+            if(position != input.length())
+            {
+                cout << "Invalid Professor ID. Enter a number.\n";
+                continue;
+            }
+
+
+            if(professorId < 1 || professorId > 100000)
+            {
+                cout << "Invalid Professor ID. Try again.\n";
+                continue;
+            }
+
+
+            break;
+        }
+        catch(...)
+        {
+            cout << "Invalid Professor ID. Enter a number.\n";
+        }
+    }
+
+
+    if(!isProfessor(professorId, users))
+    {
+        cout << "\nInvalid professor ID.\n";
         system("pause");
-
         return;
     }
 
 
+    // =========================
+    // DUPLICATE CLASS CHECK
+    // =========================
+
+    for(const CourseClass& courseClass : classes)
+    {
+        if(courseClass.courseId == courseId &&
+           courseClass.professorId == professorId)
+        {
+            if(courseClass.isActive)
+            {
+                cout << "\nThis class already exists with this professor.\n";
+            }
+            else
+            {
+                cout << "\nThis class already exists but is inactive.\n";
+                cout << "Please activate it from Edit Class.\n";
+            }
+
+            system("pause");
+            return;
+        }
+    }
 
 
-
-
+    // =========================
+    // CREATE CLASS
+    // =========================
 
     CourseClass newClass;
 
 
-
-
-
     newClass.classId = generateNewClassId(classes);
-
 
     newClass.courseId = courseId;
 
-
     newClass.professorId = professorId;
 
-
     newClass.isActive = true;
-
-
-
-
-
 
 
     classes.push_back(newClass);
 
 
-
-
-
     saveClasses(classes);
-
-
-
-
 
 
     cout << "\nClass added successfully.\n";
 
-
-
     system("pause");
 }
+
 
 void viewClasses()
 {
     system("cls");
-
 
 
     vector<CourseClass> classes = loadClasses();
@@ -298,11 +349,10 @@ void viewClasses()
     vector<User> users = loadUsers();
 
 
+    cout << "\n===== ACTIVE CLASSES =====\n\n";
 
 
-    cout << "\n===== CLASSES =====\n\n";
-
-
+    bool hasClass = false;
 
 
     for(const CourseClass& courseClass : classes)
@@ -311,11 +361,90 @@ void viewClasses()
             continue;
 
 
+        hasClass = true;
 
 
         string courseName = "Unknown";
         string professorName = "Unknown";
 
+
+        // Find Course Name
+
+        for(const Course& course : courses)
+        {
+            if(course.courseId == courseClass.courseId)
+            {
+                courseName = course.name;
+                break;
+            }
+        }
+
+
+        // Find Professor Name
+
+        for(const User& user : users)
+        {
+            if(user.id == courseClass.professorId)
+            {
+                professorName =
+                    user.firstName + " " + user.lastName;
+
+                break;
+            }
+        }
+
+
+        cout << "Class ID: "
+             << courseClass.classId
+             << endl;
+
+
+        cout << "Course: "
+             << courseName
+             << endl;
+
+
+        cout << "Professor: "
+             << professorName
+             << endl;
+
+
+        cout << "---------------------\n";
+    }
+
+
+    if(!hasClass)
+    {
+        cout << "No active classes available.\n";
+    }
+
+
+    system("pause");
+}
+
+
+void editClass()
+{
+    system("cls");
+
+
+    vector<CourseClass> classes = loadClasses();
+    vector<Course> courses = loadCourses();
+    vector<User> users = loadUsers();
+
+
+
+    cout << "\n===== CLASSES =====\n\n";
+
+
+    bool hasClass = false;
+
+
+
+    for(const CourseClass& courseClass : classes)
+    {
+        string courseName = "Unknown";
+        string professorName = "Unknown";
 
 
 
@@ -330,190 +459,97 @@ void viewClasses()
 
 
 
-
-
         for(const User& user : users)
         {
             if(user.id == courseClass.professorId)
             {
-                professorName = user.firstName + " " + user.lastName;
+                professorName =
+                    user.firstName + " " + user.lastName;
+
                 break;
             }
         }
 
 
 
-
-
-
         cout << "Class ID: "
              << courseClass.classId
-             << endl;
-
-
-
-        cout << "Course: "
+             << " | "
              << courseName
-             << endl;
+             << " | "
+             << professorName;
 
 
 
-        cout << "Professor: "
-             << professorName
-             << endl;
-
-
-
-        cout << "---------------------\n";
-    }
-
-
-
-
-
-    system("pause");
-}
-
-void editClass()
-{
-    system("cls");
-
-
-    vector<CourseClass> classes = loadClasses();
-    vector<Course> courses = loadCourses();
-    vector<User> users = loadUsers();
-
-
-
-
-    cout << "\n===== ACTIVE CLASSES =====\n\n";
-
-
-
-    for(const CourseClass& courseClass : classes)
-    {
         if(courseClass.isActive)
-        {
-            string courseName = "Unknown";
-            string professorName = "Unknown";
+            cout << " (Active)";
+        else
+            cout << " (Inactive)";
 
 
-            for(const Course& course : courses)
-            {
-                if(course.courseId == courseClass.courseId)
-                {
-                    courseName = course.name;
-                    break;
-                }
-            }
+        cout << endl;
+    }
 
 
 
-            for(const User& user : users)
-            {
-                if(user.id == courseClass.professorId)
-                {
-                    professorName = user.firstName + " " + user.lastName;
-                    break;
-                }
-            }
-
-
-
-            cout << "Class ID: "
-                 << courseClass.classId
-                 << " | Course: "
-                 << courseName
-                 << " | Professor: "
-                 << professorName
-                 << endl;
-        }
+    if(classes.empty())
+    {
+        cout << "No classes available.\n";
+        system("pause");
+        return;
     }
 
 
 
 
+    string input;
+
+    int classId;
 
 
-    cout << "\n===== INACTIVE CLASSES =====\n\n";
 
-
-
-    for(const CourseClass& courseClass : classes)
+    while(true)
     {
-        if(!courseClass.isActive)
+        cout << "\nEnter Class ID to edit (or type back): ";
+
+
+        getline(cin,input);
+
+
+
+        if(isBack(input))
         {
-            string courseName = "Unknown";
-            string professorName = "Unknown";
-
-
-            for(const Course& course : courses)
-            {
-                if(course.courseId == courseClass.courseId)
-                {
-                    courseName = course.name;
-                    break;
-                }
-            }
-
-
-
-            for(const User& user : users)
-            {
-                if(user.id == courseClass.professorId)
-                {
-                    professorName = user.firstName + " " + user.lastName;
-                    break;
-                }
-            }
-
-
-
-            cout << "Class ID: "
-                 << courseClass.classId
-                 << " | Course: "
-                 << courseName
-                 << " | Professor: "
-                 << professorName
-                 << endl;
+            cout << "\nOperation cancelled.\n";
+            system("pause");
+            return;
         }
-    }
 
 
 
-
-
-
-
-    int id;
-
-
-
-    cout << "\nEnter Class ID to edit: ";
-
-    id = getValidChoice(1,100000);
-
-
-
-
-
-
-
-    int index = -1;
-
-
-
-    for(int i = 0; i < classes.size(); i++)
-    {
-        if(classes[i].classId == id)
+        if(input.empty())
         {
-            index = i;
+            cout << "Class ID cannot be empty.\n";
+            continue;
+        }
+
+
+
+        try
+        {
+            classId = stoi(input);
             break;
         }
+        catch(...)
+        {
+            cout << "Invalid ID. Try again.\n";
+        }
     }
 
 
 
+
+
+    int index = findClassIndexById(classes,classId);
 
 
 
@@ -531,8 +567,6 @@ void editClass()
 
 
 
-
-
     CourseClass& courseClass = classes[index];
 
 
@@ -540,6 +574,9 @@ void editClass()
 
 
 
+    // ==========================
+    // ACTIVATE INACTIVE CLASS
+    // ==========================
 
 
     if(!courseClass.isActive)
@@ -548,59 +585,48 @@ void editClass()
 
 
 
-        cout << "\nThis class is inactive.\n";
-        cout << "Do you want to activate this class? (Y/N): ";
-
-        cin >> answer;
-
-
-
-        answer = toupper(answer);
-
-
-
-
-        if(answer == 'Y')
+        while(true)
         {
-            courseClass.isActive = true;
+            cout << "\nThis class is inactive.\n";
+            cout << "Activate this class? (Y/N): ";
 
 
-            saveClasses(classes);
+            cin >> answer;
+
+            answer = toupper(answer);
 
 
-
-            cout << "\nClass activated successfully.\n";
-
-
-
-            char continueEdit;
+            if(answer == 'Y' || answer == 'N')
+                break;
 
 
-
-            cout << "Continue editing this class? (Y/N): ";
-
-            cin >> continueEdit;
-
-
-
-            continueEdit = toupper(continueEdit);
-
-
-
-
-            if(continueEdit != 'Y')
-            {
-                system("pause");
-                return;
-            }
+            cout << "Enter only Y or N.\n";
         }
-        else
+
+
+
+        cin.ignore(numeric_limits<streamsize>::max(),'\n');
+
+
+
+        if(answer == 'N')
         {
             cout << "\nOperation cancelled.\n";
 
             system("pause");
+
             return;
         }
+
+
+
+        courseClass.isActive = true;
+
+
+        saveClasses(classes);
+
+
+        cout << "\nClass activated successfully.\n";
     }
 
 
@@ -608,19 +634,12 @@ void editClass()
 
 
 
-
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-
-
-    string input;
+    // ==========================
+    // EDIT COURSE
+    // ==========================
 
 
-
-
-
-
-    cout << "\nCurrent Course: ";
+    string currentCourse = "Unknown";
 
 
 
@@ -628,19 +647,35 @@ void editClass()
     {
         if(course.courseId == courseClass.courseId)
         {
-            cout << course.name;
+            currentCourse = course.name;
             break;
         }
     }
 
 
 
+    cout << "\nCurrent Course: "
+         << currentCourse;
+
+
 
     cout << "\nNew Course ID (Enter = Keep): ";
+
+
 
     getline(cin,input);
 
 
+
+
+    if(isBack(input))
+    {
+        cout << "\nEdit cancelled.\n";
+
+        system("pause");
+
+        return;
+    }
 
 
 
@@ -652,11 +687,13 @@ void editClass()
             int newCourseId = stoi(input);
 
 
-            int courseIndex = findCourseIndexById(courses,newCourseId);
+            int courseIndex =
+                findCourseIndexById(courses,newCourseId);
 
 
 
-            if(courseIndex != -1 && courses[courseIndex].isActive)
+            if(courseIndex != -1 &&
+               courses[courseIndex].isActive)
             {
                 courseClass.courseId = newCourseId;
             }
@@ -664,6 +701,7 @@ void editClass()
             {
                 cout << "Invalid course. Old value kept.\n";
             }
+
         }
         catch(...)
         {
@@ -676,8 +714,12 @@ void editClass()
 
 
 
+    // ==========================
+    // EDIT PROFESSOR
+    // ==========================
 
-    cout << "\nCurrent Professor: ";
+
+    string currentProfessor = "Unknown";
 
 
 
@@ -685,9 +727,8 @@ void editClass()
     {
         if(user.id == courseClass.professorId)
         {
-            cout << user.firstName
-                 << " "
-                 << user.lastName;
+            currentProfessor =
+                user.firstName + " " + user.lastName;
 
             break;
         }
@@ -696,12 +737,28 @@ void editClass()
 
 
 
+    cout << "\nCurrent Professor: "
+         << currentProfessor;
+
 
 
     cout << "\nNew Professor ID (Enter = Keep): ";
 
+
+
     getline(cin,input);
 
+
+
+
+    if(isBack(input))
+    {
+        cout << "\nEdit cancelled.\n";
+
+        system("pause");
+
+        return;
+    }
 
 
 
@@ -717,12 +774,14 @@ void editClass()
 
             if(isProfessor(newProfessorId,users))
             {
-                courseClass.professorId = newProfessorId;
+                courseClass.professorId =
+                    newProfessorId;
             }
             else
             {
                 cout << "Invalid professor. Old value kept.\n";
             }
+
         }
         catch(...)
         {
@@ -735,10 +794,31 @@ void editClass()
 
 
 
+    // ==========================
+    // DUPLICATE CHECK
+    // ==========================
+
+
+    for(const CourseClass& item : classes)
+    {
+        if(item.classId != courseClass.classId &&
+           item.courseId == courseClass.courseId &&
+           item.professorId == courseClass.professorId)
+        {
+            cout << "\nA class with this course and professor already exists.\n";
+
+
+            system("pause");
+
+            return;
+        }
+    }
+
+
+
+
 
     saveClasses(classes);
-
-
 
 
 
@@ -746,9 +826,9 @@ void editClass()
     cout << "\nClass updated successfully.\n";
 
 
-
     system("pause");
 }
+
 
 void deleteClass()
 {
@@ -758,7 +838,6 @@ void deleteClass()
     vector<CourseClass> classes = loadClasses();
     vector<Course> courses = loadCourses();
     vector<User> users = loadUsers();
-
 
 
 
@@ -772,49 +851,63 @@ void deleteClass()
 
     for(const CourseClass& courseClass : classes)
     {
-        if(courseClass.isActive)
+        if(!courseClass.isActive)
+            continue;
+
+
+
+        hasClass = true;
+
+
+
+        string courseName = "Unknown";
+        string professorName = "Unknown";
+
+
+
+        for(const Course& course : courses)
         {
-            hasClass = true;
-
-
-            string courseName = "Unknown";
-            string professorName = "Unknown";
-
-
-
-            for(const Course& course : courses)
+            if(course.courseId == courseClass.courseId)
             {
-                if(course.courseId == courseClass.courseId)
-                {
-                    courseName = course.name;
-                    break;
-                }
+                courseName = course.name;
+                break;
             }
-
-
-
-            for(const User& user : users)
-            {
-                if(user.id == courseClass.professorId)
-                {
-                    professorName = user.firstName + " " + user.lastName;
-                    break;
-                }
-            }
-
-
-
-
-            cout << "Class ID: "
-                 << courseClass.classId
-                 << " | Course: "
-                 << courseName
-                 << " | Professor: "
-                 << professorName
-                 << endl;
         }
-    }
 
+
+
+
+        for(const User& user : users)
+        {
+            if(user.id == courseClass.professorId)
+            {
+                professorName =
+                    user.firstName + " " + user.lastName;
+
+                break;
+            }
+        }
+
+
+
+
+        cout << "Class ID: "
+             << courseClass.classId
+             << endl;
+
+
+        cout << "Course: "
+             << courseName
+             << endl;
+
+
+        cout << "Professor: "
+             << professorName
+             << endl;
+
+
+        cout << "---------------------\n";
+    }
 
 
 
@@ -834,22 +927,59 @@ void deleteClass()
 
 
 
+    string input;
 
-    int id;
-
-
-
-    cout << "\nEnter Class ID: ";
-
-    id = getValidChoice(1,100000);
+    int classId;
 
 
 
 
+    while(true)
+    {
+        cout << "\nEnter Class ID to delete (or type back): ";
 
 
-    int index = findClassIndexById(classes,id);
+        getline(cin,input);
 
+
+
+        if(isBack(input))
+        {
+            cout << "\nDelete cancelled.\n";
+
+            system("pause");
+
+            return;
+        }
+
+
+
+        if(input.empty())
+        {
+            cout << "Class ID cannot be empty.\n";
+            continue;
+        }
+
+
+
+        try
+        {
+            classId = stoi(input);
+            break;
+        }
+        catch(...)
+        {
+            cout << "Invalid ID. Try again.\n";
+        }
+    }
+
+
+
+
+
+
+
+    int index = findClassIndexById(classes,classId);
 
 
 
@@ -871,21 +1001,6 @@ void deleteClass()
 
 
 
-    if(!classes[index].isActive)
-    {
-        cout << "\nClass is already deleted.\n";
-
-        system("pause");
-
-        return;
-    }
-
-
-
-
-
-
-
     CourseClass& courseClass = classes[index];
 
 
@@ -893,26 +1008,10 @@ void deleteClass()
 
 
 
-    char confirm;
 
-
-
-    cout << "\nAre you sure you want to delete this class? (Y/N): ";
-
-    cin >> confirm;
-
-
-
-    confirm = toupper(confirm);
-
-
-
-
-
-
-    if(confirm != 'Y')
+    if(!courseClass.isActive)
     {
-        cout << "\nDelete cancelled.\n";
+        cout << "\nClass is already inactive.\n";
 
         system("pause");
 
@@ -924,24 +1023,86 @@ void deleteClass()
 
 
 
-
-    courseClass.isActive = false;
-
+    string confirm;
 
 
 
+    while(true)
+    {
+        cout << "\nAre you sure you want to delete this class? (Y/N): ";
 
 
-
-    saveClasses(classes);
-
-
+        getline(cin,confirm);
 
 
 
 
+        if(isBack(confirm))
+        {
+            cout << "\nDelete cancelled.\n";
 
-    cout << "\nClass deleted successfully.\n";
+            system("pause");
+
+            return;
+        }
+
+
+
+
+
+        if(confirm.empty())
+        {
+            cout << "Input cannot be empty.\n";
+            continue;
+        }
+
+
+
+
+
+
+        char answer = toupper(confirm[0]);
+
+
+
+
+
+        if(answer == 'Y')
+        {
+            courseClass.isActive = false;
+
+
+            saveClasses(classes);
+
+
+
+            cout << "\nClass deleted successfully.\n";
+
+
+            break;
+        }
+
+
+
+
+
+        else if(answer == 'N')
+        {
+            cout << "\nDelete cancelled.\n";
+
+            break;
+        }
+
+
+
+
+
+        else
+        {
+            cout << "Please enter Y or N.\n";
+        }
+    }
+
 
 
 

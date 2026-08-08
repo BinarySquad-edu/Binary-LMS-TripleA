@@ -1,6 +1,12 @@
-#ifndef INPUT_HANDLER_H
-#define INPUT_HANDLER_H
+#ifndef INPUTHANDLER_H
+#define INPUTHANDLER_H
 
-int getValidChoice(int min, int max);
+#include <string>
+
+
+int getValidChoice(int min,int max);
+
+bool isBack(std::string input);
+
 
 #endif
