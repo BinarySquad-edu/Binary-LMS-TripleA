@@ -295,6 +295,46 @@ void addUser()
 
 
 
+        if(newUser.role != ADMIN)
+        {
+            bool isNumeric = true;
+
+            for(char ch : input)
+            {
+                if(!isdigit((unsigned char)ch))
+                {
+                    isNumeric = false;
+                    break;
+                }
+            }
+
+
+
+            if(!isNumeric)
+            {
+                cout << "ID Number must contain digits only. Try again.\n";
+                continue;
+            }
+
+
+
+            if(newUser.role == STUDENT && input.length() != 10)
+            {
+                cout << "Student ID Number must be exactly 10 digits. Try again.\n";
+                continue;
+            }
+
+
+
+            if(newUser.role == PROFESSOR && input.length() != 8)
+            {
+                cout << "Professor ID Number must be exactly 8 digits. Try again.\n";
+                continue;
+            }
+        }
+
+
+
         bool exists = false;
 
 

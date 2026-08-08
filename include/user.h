@@ -3,13 +3,15 @@
 
 #include <string>
 
-enum Role {
+enum Role
+{
     ADMIN = 1,
     PROFESSOR = 2,
     STUDENT = 3
 };
 
-struct User {
+struct User
+{
     int id;
     std::string firstName;
     std::string lastName;
@@ -19,8 +21,12 @@ struct User {
     bool isActive;
 };
 
+Role selectRole();
 
 void showUserManagementMenu();
-
+void viewUsers();
+void addUser();
+void editUser();
+void deleteUser();
 
 #endif
