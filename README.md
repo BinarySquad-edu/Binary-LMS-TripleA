@@ -129,9 +129,10 @@ The five files in `data/` store accounts (`users.txt`), subjects (`courses.txt`)
 
 ## Team
 
-<div align="center">
+| Contributor | Primary responsibility |
+| --- | --- |
+| [Abolfazl Ilka](https://github.com/Abolfazlilka) | Data models, file storage and retrieval (`FileManager`), record IDs, user management, and documentation |
+| [Amir Hossein Ahmadi](https://github.com/amirROOX2) | Authentication (`Auth`), admin tools, user and course management, class management, and input validation |
+| [Aaliye Abdoli](https://github.com/AaliyeAbdoli) | Student and professor menus, registration, grade entry, weighted GPA, and top-three rankings (`GpaRanking`) |
 
-**Abolfazl ilka** · **Amir Hossein Ahmadi** · **Aaliye Abdoli**
-
-</div>
-
+All three contributors worked on menu integration and debugging.
